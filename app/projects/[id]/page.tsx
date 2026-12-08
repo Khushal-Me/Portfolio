@@ -70,14 +70,6 @@ export default async function ProjectPage({ params }: { params: Promise<{ id: st
         <a href={project.repoUrl} target="_blank" rel="noreferrer">
           Source code
         </a>
-        {project.demoUrl && project.demoUrl !== project.repoUrl && (
-          <>
-            {" · "}
-            <a href={project.demoUrl} target="_blank" rel="noreferrer">
-              Demo
-            </a>
-          </>
-        )}
       </p>
       <hr />
       <section>
