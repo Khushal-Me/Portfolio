@@ -24,12 +24,19 @@ export async function generateMetadata({
     title: project.title,
     description: project.description,
     alternates: { canonical: `/projects/${project.id}` },
+    keywords: project.techStack,
     openGraph: {
       type: "article",
       url: `${SITE_URL}/projects/${project.id}`,
       title: `${project.title} | ${SITE_NAME}`,
       description: project.description,
       images: [{ url: project.imageUrl, alt: `${project.title} project preview` }],
+    },
+    twitter: {
+      card: "summary_large_image",
+      title: `${project.title} | ${SITE_NAME}`,
+      description: project.description,
+      images: [project.imageUrl],
     },
   }
 }

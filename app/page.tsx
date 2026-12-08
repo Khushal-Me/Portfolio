@@ -1,4 +1,5 @@
 import { projects } from "@/lib/projects-data"
+import Image from "next/image"
 
 const experiences = [
   {
@@ -128,16 +129,26 @@ export default function Home() {
                   )}
                 </p>
                 <figure>
-                  <img src={project.imageUrl} alt={`${project.title} preview`} loading="lazy" />
+                  <Image
+                    src={project.imageUrl}
+                    alt={`${project.title} preview`}
+                    width={1200}
+                    height={675}
+                    sizes="(max-width: 52rem) calc(100vw - 2rem), 800px"
+                    loading="lazy"
+                  />
                   <figcaption>{project.title} preview</figcaption>
                 </figure>
                 {project.screenshots.length > 0 && (
                   <div className="screenshots" aria-label={`${project.title} screenshots`}>
                     {project.screenshots.map((screenshot, index) => (
                       <figure key={screenshot}>
-                        <img
+                        <Image
                           src={screenshot}
                           alt={`${project.title} screenshot ${index + 1}`}
+                          width={1200}
+                          height={675}
+                          sizes="(max-width: 52rem) calc(100vw - 2rem), 800px"
                           loading="lazy"
                         />
                         <figcaption>

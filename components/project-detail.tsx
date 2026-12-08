@@ -169,6 +169,7 @@ export default function ProjectDetail({ project, onClose, onNext, onPrevious }: 
                 src={project.screenshots[currentImageIndex] || "/placeholder.svg"}
                 alt={`${project.title} screenshot ${currentImageIndex + 1}`}
                 fill
+                sizes="95vw"
                 className="object-contain"
               />
               
@@ -279,6 +280,8 @@ export default function ProjectDetail({ project, onClose, onNext, onPrevious }: 
                     src={project.screenshots[currentImageIndex] || "/placeholder.svg"}
                     alt={`${project.title} screenshot ${currentImageIndex + 1}`}
                     fill
+                    sizes="(max-width: 1024px) 100vw, 1024px"
+                    priority
                     className="object-cover"
                   />
                   

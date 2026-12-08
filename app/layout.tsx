@@ -61,12 +61,25 @@ export default function RootLayout({
           dangerouslySetInnerHTML={{
             __html: JSON.stringify({
               "@context": "https://schema.org",
-              "@type": "Person",
-              name: SITE_NAME,
-              url: SITE_URL,
-              jobTitle: "AI Engineer",
-              sameAs: SOCIAL_LINKS,
-              knowsAbout: ["Artificial intelligence", "Machine learning", "Full-stack development"],
+              "@graph": [
+                {
+                  "@type": "Person",
+                  "@id": `${SITE_URL}/#person`,
+                  name: SITE_NAME,
+                  url: SITE_URL,
+                  jobTitle: "AI Engineer",
+                  sameAs: SOCIAL_LINKS,
+                  knowsAbout: ["Artificial intelligence", "Machine learning", "Full-stack development"],
+                },
+                {
+                  "@type": "WebSite",
+                  "@id": `${SITE_URL}/#website`,
+                  name: SITE_NAME,
+                  url: SITE_URL,
+                  description: SITE_DESCRIPTION,
+                  publisher: { "@id": `${SITE_URL}/#person` },
+                },
+              ],
             }),
           }}
         />

@@ -85,14 +85,14 @@ export const projects: Project[] = [
       "4.8/5 user satisfaction rating",
       "Used by 100+ people",
     ],
-    imageUrl: "/Conscientimg.png?height=400&width=600",
+    imageUrl: "/Conscientimg.png",
     repoUrl: "https://github.com/Khushal-Me/Conscient",
     demoUrl: "https://www.youtube.com/watch?v=dE0HKtUL-vY",
     screenshots: [
-      "/Conscient1.png?height=400&width=600",
-      "/Conscient2.png?height=400&width=600",
-      "/Conscient3.png?height=400&width=600",
-      "/Conscient4.png?height=400&width=600",
+      "/Conscient1.png",
+      "/Conscient2.png",
+      "/Conscient3.png",
+      "/Conscient4.png",
     ],
     priority: 3,
   },
@@ -135,11 +135,11 @@ export const projects: Project[] = [
     demoUrl: "https://github.com/Khushal-Me/MacroMind",
     priority: 5,
     screenshots: [
-      "/MM1.png?height=400&width=600",
-      "/MM2.png?height=400&width=600",
-      "/MM3.png?height=400&width=600",
-      "/MM4.png?height=400&width=600",
-      "/MM5.png?height=400&width=600",
+      "/MM1.png",
+      "/MM2.png",
+      "/MM3.png",
+      "/MM4.png",
+      "/MM5.png",
     ],
   },
   {
@@ -154,12 +154,12 @@ export const projects: Project[] = [
     "Automated thermal image preprocessing with CLAHE enhancement",
     "Spatial filtering and customizable detection thresholds"
   ],
-  imageUrl: "/PS1.png?height=400&width=600",
+  imageUrl: "/PS1.png",
   repoUrl: "https://github.com/Khushal-Me/Privacy-Solution",
   demoUrl: "https://github.com/Khushal-Me/Privacy-Solution/tree/main/test_thermal_data/test_images_8_bit/annotated_results",
   screenshots: [
-    "/PS2.jpeg?height=400&width=600",
-    "/PS3.jpeg?height=400&width=600"
+    "/PS2.jpeg",
+    "/PS3.jpeg"
   ],
 },
 {
@@ -174,12 +174,12 @@ export const projects: Project[] = [
       "Reduced message latency from 200ms to 150ms",
       "Supports 5,000+ concurrent users",
     ],
-    imageUrl: "/ChatConnectimg.png?height=400&width=600",
+    imageUrl: "/ChatConnectimg.png",
     repoUrl: "https://github.com/Khushal-Me/ChatConnect",
     demoUrl: "https://chat-connect-project.glitch.me/",
     screenshots: [
-      "/ChatConnect1.png?height=400&width=600",
-      "/ChatConnect2.png?height=400&width=600",
+      "/ChatConnect1.png",
+      "/ChatConnect2.png",
     ],
   },
   {
@@ -194,12 +194,12 @@ export const projects: Project[] = [
     "Parental controls with playtime monitoring and restrictions",
     "Multi-pet system supporting Dogs, Cats, and Birds"
   ],
-  imageUrl: "/PP3.png?height=400&width=600",
+  imageUrl: "/PP3.png",
   repoUrl: "https://github.com/Khushal-Me/PixelPets",
   demoUrl: "https://www.youtube.com/watch?v=yYQYRpzi9Fo",
   screenshots: [
-    "/PP1.png?height=400&width=600",
-    "/PP2.png?height=400&width=600"
+    "/PP1.png",
+    "/PP2.png"
   ],
   },
 {
@@ -214,11 +214,11 @@ export const projects: Project[] = [
     "Strategic turn-based combat system with multiple tactical options",
     "Comprehensive save/load system with auto-saving functionality"
   ],
-  imageUrl: "/TK.png?height=400&width=600",
+  imageUrl: "/TK.png",
   repoUrl: "https://github.com/Khushal-Me/TermiKnight",
   demoUrl: "https://github.com/Khushal-Me/TermiKnight",
   screenshots: [
-    "/TK.png?height=400&width=600"
+    "/TK.png"
   ],
 },
 {
@@ -233,11 +233,11 @@ export const projects: Project[] = [
     "Headless server deployment with SSH X11 forwarding integration",
     "Professional GUI implementation with modern Qt framework"
   ],
-  imageUrl: "/QT.png?height=400&width=600",
+  imageUrl: "/QT.png",
   repoUrl: "https://github.com/Khushal-Me/Minesweeper-Qt",
   demoUrl: "https://private-user-images.githubusercontent.com/159512417/410240625-080a6b60-65af-4b3f-a770-4b186819ddae.mov?jwt=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJnaXRodWIuY29tIiwiYXVkIjoicmF3LmdpdGh1YnVzZXJjb250ZW50LmNvbSIsImtleSI6ImtleTUiLCJleHAiOjE3NDgwNzMwODUsIm5iZiI6MTc0ODA3Mjc4NSwicGF0aCI6Ii8xNTk1MTI0MTcvNDEwMjQwNjI1LTA4MGE2YjYwLTY1YWYtNGIzZi1hNzcwLTRiMTg2ODE5ZGRhZS5tb3Y_WC1BbXotQWxnb3JpdGhtPUFXUzQtSE1BQy1TSEEyNTYmWC1BbXotQ3JlZGVudGlhbD1BS0lBVkNPRFlMU0E1M1BRSzRaQSUyRjIwMjUwNTI0JTJGdXMtZWFzdC0xJTJGczMlMkZhd3M0X3JlcXVlc3QmWC1BbXotRGF0ZT0yMDI1MDUyNFQwNzQ2MjVaJlgtQW16LUV4cGlyZXM9MzAwJlgtQW16LVNpZ25hdHVyZT05NmRjYjFkZDBjNzZhMmM3M2U3ZTkyMDI5ODE4ZWYyMWY0N2U5YzY4ZmUwMzlhZDdjM2Y3YWFkZDZiNzc5OWZjJlgtQW16LVNpZ25lZEhlYWRlcnM9aG9zdCJ9.qP3ZLRE4J-sN1ieyZsuj53rGb4MfbW_3-2NMg5-F9vE",
   screenshots: [
-    "/QT.png?height=400&width=600"
+    "/QT.png"
   ],
 },
 {
@@ -252,11 +252,11 @@ export const projects: Project[] = [
     "Innovative darkness navigation mechanics using audio cues",
     "Cross-browser compatible web game with modern HTML5 technologies"
   ],
-  imageUrl: "/EC1.png?height=400&width=600",
+  imageUrl: "/EC1.png",
   repoUrl: "https://github.com/Khushal-Me/Echo",
   demoUrl: "https://khushal-me.github.io/Echo/",
   screenshots: [
-    "/EC2.png?height=400&width=600"
+    "/EC2.png"
   ],
 },
 {
@@ -305,11 +305,11 @@ export const projects: Project[] = [
     "Persistent high score system with separate difficulty leaderboards",
     "Modern UI/UX with dark mode toggle and intuitive controls"
   ],
-  imageUrl: "/MS.png?height=400&width=600",
+  imageUrl: "/MS.png",
   repoUrl: "https://github.com/Khushal-Me/Minesweeper-Game",
   demoUrl: "https://khushal-me.github.io/Minesweeper-Game/",
   screenshots: [
-    "/MS.png?height=400&width=600"
+    "/MS.png"
   ],
 },
 {
@@ -324,11 +324,11 @@ export const projects: Project[] = [
     "Advanced UI features including number highlighting and mistake tracking",
     "Fully responsive design with dark mode and accessibility considerations"
   ],
-  imageUrl: "/SG.png?height=400&width=600",
+  imageUrl: "/SG.png",
   repoUrl: "https://github.com/Khushal-Me/Sudoku-Game",
   demoUrl: "https://khushal-me.github.io/Sudoku-Game/",
   screenshots: [
-    "/SG.png?height=400&width=600"
+    "/SG.png"
   ],
 }
 ]
