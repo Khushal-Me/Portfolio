@@ -22,6 +22,13 @@ section {
   margin-top: 1.5em;
 }
 
+hr {
+  width: 100%;
+  margin: 1em 0;
+  border: 0;
+  border-top: 1px solid #999;
+}
+
 footer {
   margin-top: 1.5em;
 }

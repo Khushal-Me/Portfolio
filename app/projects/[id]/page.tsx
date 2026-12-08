@@ -55,11 +55,12 @@ export default async function ProjectPage({ params }: { params: Promise<{ id: st
           Khushal Mehta
         </a>
         <nav aria-label="Project navigation">
-          <a href="/#projects">All projects</a>
+          <a href="/projects">All projects</a>
           <a href="/resume.pdf">Resume</a>
         </nav>
       </header>
 
+      <hr />
       <h1>{project.title}</h1>
       <p>{project.description}</p>
       <p>
@@ -87,15 +88,16 @@ export default async function ProjectPage({ params }: { params: Promise<{ id: st
         <section>
           <h2>Highlights</h2>
           <ul>
-          {project.impact.map((item) => (
-            <li key={item}>{item}</li>
-          ))}
+            {project.impact.map((item) => (
+              <li key={item}>{item}</li>
+            ))}
           </ul>
         </section>
       )}
       <p>
-        <a href="/#projects">← All projects</a>
+        <a href="/projects">All projects</a>
       </p>
+      <hr />
     </main>
   )
 }
