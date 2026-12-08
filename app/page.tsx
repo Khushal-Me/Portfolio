@@ -6,6 +6,7 @@ const experiences = [
     company: "Enterprise Logistics Platform (Stealth)",
     location: "United States (Remote)",
     period: "May 2026 - Present",
+    summary: "Connecting enterprise ERP data to LLMs for faster logistics queries.",
     description: [
       "Architected an AI-powered supply chain integration layer connecting enterprise ERP data to an LLM natural language interface, reducing complex logistics query times from hours to under 2 seconds across 1M+ daily data points.",
       "Designed unified data schemas and RAG retrieval pipelines, cutting custom client integration overhead by 40% while maintaining 95%+ retrieval accuracy.",
@@ -19,6 +20,7 @@ const experiences = [
     company: "Zintlr AI",
     location: "Remote",
     period: "May 2025 - December 2025",
+    summary: "Built and deployed machine learning services on AWS.",
     description: [
       "Engineered a real-time ML optimization pipeline on AWS (SageMaker, EC2, S3), cutting infrastructure costs by 30% via automated scaling.",
       "Developed Python microservices on AWS Lambda and DynamoDB serving AI features, processing 10,000+ daily payloads at sub-second p99 latency.",
@@ -43,9 +45,6 @@ export default function Home() {
   return (
     <main className="page">
       <header className="site-header">
-        <a className="site-name" href="#top">
-          Khushal Mehta
-        </a>
         <nav aria-label="Main navigation">
           <a href="#about">About</a>
           <a href="#experience">Experience</a>
@@ -56,7 +55,6 @@ export default function Home() {
       </header>
 
       <section className="intro" id="top">
-        <p className="eyebrow">Portfolio</p>
         <h1>Khushal Mehta, AI Engineer</h1>
         <p>Building human-first AI</p>
       </section>
@@ -64,37 +62,36 @@ export default function Home() {
       <section id="about">
         <h2>About Me</h2>
         <p>
-          I&apos;m Khushal Mehta, an AI Engineer passionate about creating human-centered artificial intelligence
-          solutions. With expertise in machine learning, natural language processing, and full-stack development, I
-          build AI systems that solve real-world problems while prioritizing user experience.
-        </p>
-        <p>
-          My work focuses on developing AI applications that are not only technically robust but also intuitive and
-          accessible. I believe in creating technology that enhances human capabilities rather than replacing them,
-          with a particular interest in AI for productivity, and communication.
-        </p>
-        <p>
-          When I&apos;m not coding, you&apos;ll find me exploring the latest AI research. I&apos;m constantly learning
-          and experimenting with new technologies to push the boundaries of what&apos;s possible with AI!
+          AI Engineer working across machine learning, NLP, and full-stack development. Currently building LLM and RAG
+          integrations for enterprise logistics; previously developed AWS-based ML services at Zintlr AI.
         </p>
       </section>
 
       <section id="experience">
         <h2>Experience</h2>
         {experiences.map((experience) => (
-          <article className="entry" key={experience.title}>
-            <h3>{experience.title}</h3>
-            <p>
-              <strong>{experience.company}</strong> · {experience.location} · {experience.period}
-            </p>
-            <ul>
-              {experience.description.map((item) => (
-                <li key={item}>{item}</li>
-              ))}
-            </ul>
-            <p>
-              <strong>Technologies:</strong> {experience.technologies.join(", ")}
-            </p>
+          <article className="entry experience" key={experience.title}>
+            <details>
+              <summary>
+                <h3>{experience.title}</h3>
+                <p>
+                  <strong>{experience.company}</strong> · {experience.period} — {experience.summary}
+                </p>
+              </summary>
+              <div className="experience-content">
+                <p>
+                  <strong>Location:</strong> {experience.location}
+                </p>
+                <ul>
+                  {experience.description.map((item) => (
+                    <li key={item}>{item}</li>
+                  ))}
+                </ul>
+                <p>
+                  <strong>Technologies:</strong> {experience.technologies.join(", ")}
+                </p>
+              </div>
+            </details>
           </article>
         ))}
       </section>

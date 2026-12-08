@@ -50,11 +50,6 @@ a:hover {
   border-bottom: 1px solid #393e46;
 }
 
-.site-name {
-  font-weight: 700;
-  text-decoration: none;
-}
-
 .site-header nav a {
   text-decoration: none;
 }
@@ -69,7 +64,6 @@ a:hover {
   line-height: 1.15;
 }
 
-.eyebrow,
 .intro > p:last-child {
   color: #948979;
 }
@@ -95,24 +89,28 @@ h2 {
   font-size: 1.25rem;
 }
 
-.project summary {
+.entry summary {
   cursor: pointer;
 }
 
-.project summary h3 {
-  display: inline;
+.entry summary h3 {
+  display: block;
 }
 
-.project summary p {
+.entry summary p {
   margin: 0.35rem 0 0;
 }
 
-.project summary:focus-visible {
+.entry summary:focus-visible {
   outline: 2px solid #948979;
   outline-offset: 0.25rem;
 }
 
 .project-content {
+  padding-top: 0.5rem;
+}
+
+.experience-content {
   padding-top: 0.5rem;
 }
 
