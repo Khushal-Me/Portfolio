@@ -6,15 +6,6 @@ export default function Home() {
       <header className="site-header">
         <h1>Khushal Mehta</h1>
         <p>AI Engineer</p>
-        <nav aria-label="Main navigation">
-          <a href="#experience">Experience</a>
-          {" | "}
-          <a href="#projects">Projects</a>
-          {" | "}
-          <a href="#contact">Contact</a>
-          {" | "}
-          <a href="/resume.pdf">Resume</a>
-        </nav>
       </header>
 
       <hr />
@@ -46,7 +37,6 @@ export default function Home() {
 
       <hr />
       <section id="contact">
-        <h2>Contact</h2>
         <p>
           <a href="mailto:khushaldemehta@gmail.com">Email</a>
           {" | "}
@@ -57,6 +47,8 @@ export default function Home() {
           <a href="https://www.linkedin.com/in/khushal-mehta/" target="_blank" rel="noreferrer">
             LinkedIn
           </a>
+          {" | "}
+          <a href="/resume.pdf">Resume</a>
         </p>
       </section>
 
