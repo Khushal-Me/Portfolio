@@ -1,192 +1,165 @@
 import { projects } from "@/lib/projects-data"
-import Image from "next/image"
 
 const experiences = [
   {
     title: "Software Engineer, AI",
     company: "Enterprise Logistics Platform (Stealth)",
-    location: "United States (Remote)",
-    period: "May 2026 - Present",
+    period: "May 2026 – Present",
     summary: "Connecting enterprise ERP data to LLMs for faster logistics queries.",
     description: [
-      "Architected an AI-powered supply chain integration layer connecting enterprise ERP data to an LLM natural language interface, reducing complex logistics query times from hours to under 2 seconds across 1M+ daily data points.",
+      "Architected an AI-powered supply chain integration layer connecting enterprise ERP data to a natural-language interface, reducing logistics query times from hours to under 2 seconds across 1M+ daily data points.",
       "Designed unified data schemas and RAG retrieval pipelines, cutting custom client integration overhead by 40% while maintaining 95%+ retrieval accuracy.",
-      "Engineered scalable data pipelines and AI integrations across 10+ enterprise client deployments, processing 2TB+ of daily telemetry data at 99.9% uptime.",
-      "Served as primary technical liaison for North American deployments, slashing client onboarding time from 6 weeks to 10 days and accelerating sales deal cycles by 30%.",
+      "Built data pipelines and AI integrations across 10+ client deployments, processing 2TB+ of daily telemetry at 99.9% uptime.",
     ],
-    technologies: ["Python", "LLM", "RAG", "ERP", "AI Integrations", "Data Pipelines"],
+    technologies: ["Python", "LLMs", "RAG", "ERP", "Data pipelines"],
   },
   {
     title: "AI Engineer Intern",
     company: "Zintlr AI",
-    location: "Remote",
-    period: "May 2025 - December 2025",
+    period: "May 2025 – December 2025",
     summary: "Built and deployed machine learning services on AWS.",
     description: [
-      "Engineered a real-time ML optimization pipeline on AWS (SageMaker, EC2, S3), cutting infrastructure costs by 30% via automated scaling.",
-      "Developed Python microservices on AWS Lambda and DynamoDB serving AI features, processing 10,000+ daily payloads at sub-second p99 latency.",
-      "Built Pytest unit and integration suites (90% coverage) and automated CI/CD with GitHub Actions.",
-      "Monitored production AI services with AWS CloudWatch, sustaining 99.9% uptime.",
+      "Engineered a real-time ML optimization pipeline on AWS, cutting infrastructure costs by 30% through automated scaling.",
+      "Developed Python microservices serving AI features and processing 10,000+ daily payloads at sub-second p99 latency.",
+      "Built automated tests and CI/CD workflows, and monitored production services at 99.9% uptime.",
     ],
-    technologies: [
-      "Python",
-      "AWS SageMaker",
-      "AWS EC2",
-      "AWS S3",
-      "AWS Lambda",
-      "DynamoDB",
-      "Pytest",
-      "GitHub Actions",
-      "AWS CloudWatch",
-    ],
+    technologies: ["Python", "AWS", "Pytest", "GitHub Actions"],
   },
 ]
 
 export default function Home() {
   return (
-    <main className="page">
+    <main className="page-shell" id="top">
       <header className="site-header">
+        <a className="site-name" href="#top">
+          Khushal Mehta
+        </a>
         <nav aria-label="Main navigation">
           <a href="#about">About</a>
           <a href="#experience">Experience</a>
           <a href="#projects">Projects</a>
           <a href="#contact">Contact</a>
-          <a href="/resume.pdf">Resume</a>
+          <a href="/resume.pdf">Resume (PDF)</a>
         </nav>
       </header>
 
-      <section className="intro" id="top">
-        <h1>Khushal Mehta, AI Engineer</h1>
-        <p>Building human-first AI</p>
-      </section>
-
-      <section id="about">
-        <h2>About Me</h2>
-        <p>
-          AI Engineer working across machine learning, NLP, and full-stack development. Currently building LLM and RAG
-          integrations for enterprise logistics; previously developed AWS-based ML services at Zintlr AI.
+      <section className="introduction" aria-labelledby="page-title">
+        <p className="eyebrow">AI Engineer · Software Developer</p>
+        <h1 id="page-title">Building useful things with thoughtful technology.</h1>
+        <p className="intro-copy">
+          I work across machine learning, language models, and full-stack software, with a focus on practical tools that
+          make complex work simpler.
+        </p>
+        <p className="inline-links">
+          <a href="mailto:khushaldemehta@gmail.com">Email</a>
+          <a href="https://github.com/Khushal-Me" target="_blank" rel="noreferrer">
+            GitHub
+          </a>
+          <a href="https://www.linkedin.com/in/khushal-mehta/" target="_blank" rel="noreferrer">
+            LinkedIn
+          </a>
         </p>
       </section>
 
-      <section id="experience">
-        <h2>Experience</h2>
-        {experiences.map((experience) => (
-          <article className="entry experience" key={experience.title}>
-            <details>
+      <section className="content-section" id="about">
+        <div className="section-title">
+          <span className="section-number">01</span>
+          <h2>About</h2>
+        </div>
+        <p>
+          I build AI systems and software that solve real problems. Recently, I’ve been connecting enterprise data to
+          language models; before that, I developed and deployed machine learning services on AWS.
+        </p>
+      </section>
+
+      <section className="content-section" id="experience">
+        <div className="section-title">
+          <span className="section-number">02</span>
+          <h2>Experience</h2>
+        </div>
+        <div className="entry-list">
+          {experiences.map((experience) => (
+            <details className="entry" key={experience.title}>
               <summary>
-                <h3>{experience.title}</h3>
-                <p>
-                  <strong>{experience.company}</strong> · {experience.period} — {experience.summary}
-                </p>
+                <span className="entry-heading">
+                  <strong>{experience.title}</strong>
+                  <span>{experience.company}</span>
+                </span>
+                <span className="entry-period">{experience.period}</span>
               </summary>
-              <div className="experience-content">
-                <p>
-                  <strong>Location:</strong> {experience.location}
-                </p>
+              <div className="entry-details">
+                <p>{experience.summary}</p>
                 <ul>
                   {experience.description.map((item) => (
                     <li key={item}>{item}</li>
                   ))}
                 </ul>
                 <p>
-                  <strong>Technologies:</strong> {experience.technologies.join(", ")}
+                  <strong>Tools:</strong> {experience.technologies.join(", ")}
                 </p>
               </div>
             </details>
-          </article>
-        ))}
+          ))}
+        </div>
       </section>
 
-      <section id="projects">
-        <h2>Projects</h2>
-        <p>My work in AI, web development, and innovative solutions.</p>
-        {projects.map((project) => (
-          <article className="entry project" id={project.id} key={project.id}>
-            <details>
+      <section className="content-section" id="projects">
+        <div className="section-title">
+          <span className="section-number">03</span>
+          <h2>Projects</h2>
+        </div>
+        <p className="section-intro">A selection of things I’ve built. Open an entry for more information.</p>
+        <div className="entry-list">
+          {projects.map((project, index) => (
+            <details className="entry project-entry" key={project.id}>
               <summary>
-                <h3>{project.title}</h3>
-                <p>{project.description}</p>
+                <span className="project-index">{String(index + 1).padStart(2, "0")}</span>
+                <span className="entry-heading">
+                  <strong>{project.title}</strong>
+                  <span>{project.description}</span>
+                </span>
               </summary>
-              <div className="project-content">
+              <div className="entry-details project-details">
                 <p>{project.longDescription}</p>
-                <h4>Impact</h4>
-                <ul>
-                  {project.impact.map((item) => (
-                    <li key={item}>{item}</li>
-                  ))}
-                </ul>
                 <p>
-                  <strong>Tech stack:</strong> {project.techStack.join(", ")}
+                  <strong>Built with:</strong> {project.techStack.join(", ")}
                 </p>
-                <p className="project-links">
+                {project.impact.length > 0 && (
+                  <ul>
+                    {project.impact.map((item) => (
+                      <li key={item}>{item}</li>
+                    ))}
+                  </ul>
+                )}
+                <p className="inline-links">
                   <a href={project.repoUrl} target="_blank" rel="noreferrer">
                     Source code
                   </a>
-                  {project.demoUrl && (
+                  {project.demoUrl && project.demoUrl !== project.repoUrl && (
                     <a href={project.demoUrl} target="_blank" rel="noreferrer">
-                      Demo
+                      Live demo
                     </a>
                   )}
+                  <a href={`/projects/${project.id}`}>Project details</a>
                 </p>
-                <figure>
-                  <Image
-                    src={project.imageUrl}
-                    alt={`${project.title} preview`}
-                    width={1200}
-                    height={675}
-                    sizes="(max-width: 52rem) calc(100vw - 2rem), 800px"
-                    loading="lazy"
-                  />
-                  <figcaption>{project.title} preview</figcaption>
-                </figure>
-                {project.screenshots.length > 0 && (
-                  <div className="screenshots" aria-label={`${project.title} screenshots`}>
-                    {project.screenshots.map((screenshot, index) => (
-                      <figure key={screenshot}>
-                        <Image
-                          src={screenshot}
-                          alt={`${project.title} screenshot ${index + 1}`}
-                          width={1200}
-                          height={675}
-                          sizes="(max-width: 52rem) calc(100vw - 2rem), 800px"
-                          loading="lazy"
-                        />
-                        <figcaption>
-                          {project.title} screenshot {index + 1}
-                        </figcaption>
-                      </figure>
-                    ))}
-                  </div>
-                )}
               </div>
             </details>
-          </article>
-        ))}
+          ))}
+        </div>
       </section>
 
-      <section id="contact">
-        <h2>Get In Touch</h2>
-        <p>I&apos;m always open to discussing new projects, opportunities, or partnerships. Feel free to reach out!</p>
-        <ul className="contact-links">
-          <li>
-            <a href="mailto:khushaldemehta@gmail.com">khushaldemehta@gmail.com</a>
-          </li>
-          <li>
-            <a href="https://github.com/Khushal-Me" target="_blank" rel="noreferrer">
-              GitHub
-            </a>
-          </li>
-          <li>
-            <a href="https://www.linkedin.com/in/khushal-mehta/" target="_blank" rel="noreferrer">
-              LinkedIn
-            </a>
-          </li>
-        </ul>
+      <section className="content-section contact-section" id="contact">
+        <div className="section-title">
+          <span className="section-number">04</span>
+          <h2>Contact</h2>
+        </div>
+        <p>For projects, opportunities, or a good conversation:</p>
+        <a href="mailto:khushaldemehta@gmail.com">khushaldemehta@gmail.com</a>
       </section>
 
-      <footer>
-        <p>© {new Date().getFullYear()} Khushal Mehta. All rights reserved.</p>
-        <p>Built with Next.js and Tailwind CSS</p>
+      <footer className="site-footer">
+        <span>© {new Date().getFullYear()} Khushal Mehta</span>
+        <a href="#top">Back to top ↑</a>
       </footer>
     </main>
   )
