@@ -104,48 +104,54 @@ export default function Home() {
         <p>My work in AI, web development, and innovative solutions.</p>
         {projects.map((project) => (
           <article className="entry project" id={project.id} key={project.id}>
-            <h3>{project.title}</h3>
-            <p>{project.description}</p>
-            <p>{project.longDescription}</p>
-            <h4>Impact</h4>
-            <ul>
-              {project.impact.map((item) => (
-                <li key={item}>{item}</li>
-              ))}
-            </ul>
-            <p>
-              <strong>Tech stack:</strong> {project.techStack.join(", ")}
-            </p>
-            <p className="project-links">
-              <a href={project.repoUrl} target="_blank" rel="noreferrer">
-                Source code
-              </a>
-              {project.demoUrl && (
-                <a href={project.demoUrl} target="_blank" rel="noreferrer">
-                  Demo
-                </a>
-              )}
-            </p>
-            <figure>
-              <img src={project.imageUrl} alt={`${project.title} preview`} loading="lazy" />
-              <figcaption>{project.title} preview</figcaption>
-            </figure>
-            {project.screenshots.length > 0 && (
-              <div className="screenshots" aria-label={`${project.title} screenshots`}>
-                {project.screenshots.map((screenshot, index) => (
-                  <figure key={screenshot}>
-                    <img
-                      src={screenshot}
-                      alt={`${project.title} screenshot ${index + 1}`}
-                      loading="lazy"
-                    />
-                    <figcaption>
-                      {project.title} screenshot {index + 1}
-                    </figcaption>
-                  </figure>
-                ))}
+            <details>
+              <summary>
+                <h3>{project.title}</h3>
+                <p>{project.description}</p>
+              </summary>
+              <div className="project-content">
+                <p>{project.longDescription}</p>
+                <h4>Impact</h4>
+                <ul>
+                  {project.impact.map((item) => (
+                    <li key={item}>{item}</li>
+                  ))}
+                </ul>
+                <p>
+                  <strong>Tech stack:</strong> {project.techStack.join(", ")}
+                </p>
+                <p className="project-links">
+                  <a href={project.repoUrl} target="_blank" rel="noreferrer">
+                    Source code
+                  </a>
+                  {project.demoUrl && (
+                    <a href={project.demoUrl} target="_blank" rel="noreferrer">
+                      Demo
+                    </a>
+                  )}
+                </p>
+                <figure>
+                  <img src={project.imageUrl} alt={`${project.title} preview`} loading="lazy" />
+                  <figcaption>{project.title} preview</figcaption>
+                </figure>
+                {project.screenshots.length > 0 && (
+                  <div className="screenshots" aria-label={`${project.title} screenshots`}>
+                    {project.screenshots.map((screenshot, index) => (
+                      <figure key={screenshot}>
+                        <img
+                          src={screenshot}
+                          alt={`${project.title} screenshot ${index + 1}`}
+                          loading="lazy"
+                        />
+                        <figcaption>
+                          {project.title} screenshot {index + 1}
+                        </figcaption>
+                      </figure>
+                    ))}
+                  </div>
+                )}
               </div>
-            )}
+            </details>
           </article>
         ))}
       </section>

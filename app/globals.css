@@ -95,6 +95,27 @@ h2 {
   font-size: 1.25rem;
 }
 
+.project summary {
+  cursor: pointer;
+}
+
+.project summary h3 {
+  display: inline;
+}
+
+.project summary p {
+  margin: 0.35rem 0 0;
+}
+
+.project summary:focus-visible {
+  outline: 2px solid #948979;
+  outline-offset: 0.25rem;
+}
+
+.project-content {
+  padding-top: 0.5rem;
+}
+
 .entry h4 {
   margin-bottom: 0;
 }
