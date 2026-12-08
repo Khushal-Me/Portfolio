@@ -1,33 +1,179 @@
-"use client"
+import { projects } from "@/lib/projects-data"
 
-import { motion } from "framer-motion"
-import Navbar from "@/components/navbar"
-import Hero from "@/components/hero"
-import About from "@/components/about"
-import Experience from "@/components/experience"
-import Projects from "@/components/projects"
-import Contact from "@/components/contact"
-import Footer from "@/components/footer"
-import ScrollProgressBar from "@/components/scroll-progress-bar"
-import BackToTop from "@/components/back-to-top"
+const experiences = [
+  {
+    title: "Software Engineer, AI",
+    company: "Enterprise Logistics Platform (Stealth)",
+    location: "United States (Remote)",
+    period: "May 2026 - Present",
+    description: [
+      "Architected an AI-powered supply chain integration layer connecting enterprise ERP data to an LLM natural language interface, reducing complex logistics query times from hours to under 2 seconds across 1M+ daily data points.",
+      "Designed unified data schemas and RAG retrieval pipelines, cutting custom client integration overhead by 40% while maintaining 95%+ retrieval accuracy.",
+      "Engineered scalable data pipelines and AI integrations across 10+ enterprise client deployments, processing 2TB+ of daily telemetry data at 99.9% uptime.",
+      "Served as primary technical liaison for North American deployments, slashing client onboarding time from 6 weeks to 10 days and accelerating sales deal cycles by 30%.",
+    ],
+    technologies: ["Python", "LLM", "RAG", "ERP", "AI Integrations", "Data Pipelines"],
+  },
+  {
+    title: "AI Engineer Intern",
+    company: "Zintlr AI",
+    location: "Remote",
+    period: "May 2025 - December 2025",
+    description: [
+      "Engineered a real-time ML optimization pipeline on AWS (SageMaker, EC2, S3), cutting infrastructure costs by 30% via automated scaling.",
+      "Developed Python microservices on AWS Lambda and DynamoDB serving AI features, processing 10,000+ daily payloads at sub-second p99 latency.",
+      "Built Pytest unit and integration suites (90% coverage) and automated CI/CD with GitHub Actions.",
+      "Monitored production AI services with AWS CloudWatch, sustaining 99.9% uptime.",
+    ],
+    technologies: [
+      "Python",
+      "AWS SageMaker",
+      "AWS EC2",
+      "AWS S3",
+      "AWS Lambda",
+      "DynamoDB",
+      "Pytest",
+      "GitHub Actions",
+      "AWS CloudWatch",
+    ],
+  },
+]
 
 export default function Home() {
   return (
-    <motion.main
-      className="min-h-screen bg-[#222831] text-[#DFD0B8]"
-      initial={{ opacity: 0 }}
-      animate={{ opacity: 1 }}
-      transition={{ duration: 0.5 }}
-    >
-      <ScrollProgressBar />
-      <Navbar />
-      <Hero />
-      <About />
-      <Experience />
-      <Projects />
-      <Contact />
-      <Footer />
-      <BackToTop />
-    </motion.main>
+    <main className="page">
+      <header className="site-header">
+        <a className="site-name" href="#top">
+          Khushal Mehta
+        </a>
+        <nav aria-label="Main navigation">
+          <a href="#about">About</a>
+          <a href="#experience">Experience</a>
+          <a href="#projects">Projects</a>
+          <a href="#contact">Contact</a>
+          <a href="/resume.pdf">Resume</a>
+        </nav>
+      </header>
+
+      <section className="intro" id="top">
+        <p className="eyebrow">Portfolio</p>
+        <h1>Khushal Mehta, AI Engineer</h1>
+        <p>Building human-first AI</p>
+      </section>
+
+      <section id="about">
+        <h2>About Me</h2>
+        <p>
+          I&apos;m Khushal Mehta, an AI Engineer passionate about creating human-centered artificial intelligence
+          solutions. With expertise in machine learning, natural language processing, and full-stack development, I
+          build AI systems that solve real-world problems while prioritizing user experience.
+        </p>
+        <p>
+          My work focuses on developing AI applications that are not only technically robust but also intuitive and
+          accessible. I believe in creating technology that enhances human capabilities rather than replacing them,
+          with a particular interest in AI for productivity, and communication.
+        </p>
+        <p>
+          When I&apos;m not coding, you&apos;ll find me exploring the latest AI research. I&apos;m constantly learning
+          and experimenting with new technologies to push the boundaries of what&apos;s possible with AI!
+        </p>
+      </section>
+
+      <section id="experience">
+        <h2>Experience</h2>
+        {experiences.map((experience) => (
+          <article className="entry" key={experience.title}>
+            <h3>{experience.title}</h3>
+            <p>
+              <strong>{experience.company}</strong> · {experience.location} · {experience.period}
+            </p>
+            <ul>
+              {experience.description.map((item) => (
+                <li key={item}>{item}</li>
+              ))}
+            </ul>
+            <p>
+              <strong>Technologies:</strong> {experience.technologies.join(", ")}
+            </p>
+          </article>
+        ))}
+      </section>
+
+      <section id="projects">
+        <h2>Projects</h2>
+        <p>My work in AI, web development, and innovative solutions.</p>
+        {projects.map((project) => (
+          <article className="entry project" id={project.id} key={project.id}>
+            <h3>{project.title}</h3>
+            <p>{project.description}</p>
+            <p>{project.longDescription}</p>
+            <h4>Impact</h4>
+            <ul>
+              {project.impact.map((item) => (
+                <li key={item}>{item}</li>
+              ))}
+            </ul>
+            <p>
+              <strong>Tech stack:</strong> {project.techStack.join(", ")}
+            </p>
+            <p className="project-links">
+              <a href={project.repoUrl} target="_blank" rel="noreferrer">
+                Source code
+              </a>
+              {project.demoUrl && (
+                <a href={project.demoUrl} target="_blank" rel="noreferrer">
+                  Demo
+                </a>
+              )}
+            </p>
+            <figure>
+              <img src={project.imageUrl} alt={`${project.title} preview`} loading="lazy" />
+              <figcaption>{project.title} preview</figcaption>
+            </figure>
+            {project.screenshots.length > 0 && (
+              <div className="screenshots" aria-label={`${project.title} screenshots`}>
+                {project.screenshots.map((screenshot, index) => (
+                  <figure key={screenshot}>
+                    <img
+                      src={screenshot}
+                      alt={`${project.title} screenshot ${index + 1}`}
+                      loading="lazy"
+                    />
+                    <figcaption>
+                      {project.title} screenshot {index + 1}
+                    </figcaption>
+                  </figure>
+                ))}
+              </div>
+            )}
+          </article>
+        ))}
+      </section>
+
+      <section id="contact">
+        <h2>Get In Touch</h2>
+        <p>I&apos;m always open to discussing new projects, opportunities, or partnerships. Feel free to reach out!</p>
+        <ul className="contact-links">
+          <li>
+            <a href="mailto:khushaldemehta@gmail.com">khushaldemehta@gmail.com</a>
+          </li>
+          <li>
+            <a href="https://github.com/Khushal-Me" target="_blank" rel="noreferrer">
+              GitHub
+            </a>
+          </li>
+          <li>
+            <a href="https://www.linkedin.com/in/khushal-mehta/" target="_blank" rel="noreferrer">
+              LinkedIn
+            </a>
+          </li>
+        </ul>
+      </section>
+
+      <footer>
+        <p>© {new Date().getFullYear()} Khushal Mehta. All rights reserved.</p>
+        <p>Built with Next.js and Tailwind CSS</p>
+      </footer>
+    </main>
   )
 }

@@ -1,15 +1,7 @@
 import type React from "react"
 import type { Metadata } from "next"
-import { Inter } from "next/font/google"
 import "./globals.css"
-import { ThemeProvider } from "@/components/theme-provider"
 import { SITE_DESCRIPTION, SITE_NAME, SITE_URL, SOCIAL_LINKS } from "@/lib/site-config"
-
-const inter = Inter({ 
-  subsets: ["latin"],
-  display: 'swap',
-  preload: true,
-})
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
@@ -57,32 +49,28 @@ export default function RootLayout({
   children: React.ReactNode
 }>) {
   return (
-    <html lang="en" suppressHydrationWarning className="overflow-x-hidden">
+    <html lang="en">
       <head>
-        <link rel="preconnect" href="https://fonts.googleapis.com" />
-        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
         <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
         <meta name="theme-color" content="#222831" />
         <link rel="manifest" href="/manifest.json" />
       </head>
-      <body className={`${inter.className} overflow-x-hidden`} suppressHydrationWarning>
-        <ThemeProvider attribute="class" defaultTheme="dark" enableSystem={false} disableTransitionOnChange>
-          <script
-            type="application/ld+json"
-            dangerouslySetInnerHTML={{
-              __html: JSON.stringify({
-                "@context": "https://schema.org",
-                "@type": "Person",
-                name: SITE_NAME,
-                url: SITE_URL,
-                jobTitle: "AI Engineer",
-                sameAs: SOCIAL_LINKS,
-                knowsAbout: ["Artificial intelligence", "Machine learning", "Full-stack development"],
-              }),
-            }}
-          />
-          {children}
-        </ThemeProvider>
+      <body>
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{
+            __html: JSON.stringify({
+              "@context": "https://schema.org",
+              "@type": "Person",
+              name: SITE_NAME,
+              url: SITE_URL,
+              jobTitle: "AI Engineer",
+              sameAs: SOCIAL_LINKS,
+              knowsAbout: ["Artificial intelligence", "Machine learning", "Full-stack development"],
+            }),
+          }}
+        />
+        {children}
       </body>
     </html>
   )
