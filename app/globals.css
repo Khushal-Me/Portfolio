@@ -18,6 +18,18 @@ body {
   margin: 0;
 }
 
+.site-header {
+  margin-bottom: 0.75rem;
+}
+
+.site-header nav {
+  margin-top: 0.5rem;
+}
+
+.site-header nav a + a {
+  margin-left: 1rem;
+}
+
 section {
   margin-top: 1.5em;
 }

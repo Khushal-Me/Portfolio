@@ -14,7 +14,6 @@ export const metadata: Metadata = {
   authors: [{ name: "Khushal Mehta" }],
   creator: "Khushal Mehta",
   alternates: { canonical: "/" },
-  icons: { icon: "/logo.png", shortcut: "/logo.png", apple: "/logo.png" },
   openGraph: {
     title: `${SITE_NAME} — AI Engineer`,
     description: SITE_DESCRIPTION,
@@ -22,13 +21,11 @@ export const metadata: Metadata = {
     url: SITE_URL,
     siteName: SITE_NAME,
     locale: "en_US",
-    images: [{ url: "/logo.png", alt: `${SITE_NAME} logo` }],
   },
   twitter: {
-    card: "summary_large_image",
+    card: "summary",
     title: `${SITE_NAME} — AI Engineer`,
     description: SITE_DESCRIPTION,
-    images: ["/logo.png"],
   },
   robots: {
     index: true,
