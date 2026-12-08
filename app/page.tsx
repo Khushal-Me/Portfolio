@@ -6,12 +6,8 @@ export default function Home() {
       <header className="site-header">
         <h1>Khushal Mehta</h1>
         <p>AI Engineer</p>
+        <p className="intro">I build backend and AI systems.</p>
       </header>
-
-      <hr />
-      <p className="intro">
-        I build AI, machine learning, and full-stack software focused on solving practical problems.
-      </p>
 
       <hr />
       <section id="experience">
@@ -23,6 +19,8 @@ export default function Home() {
                 <a href={`/experience/${experience.id}`}>{experience.title}</a>
               </strong>{" "}
               — {experience.company} ({experience.period})
+              <br />
+              {experience.summary}
             </li>
           ))}
         </ul>
@@ -30,9 +28,21 @@ export default function Home() {
 
       <hr />
       <section id="projects">
-        <h2>
-          <a href="/projects">Projects</a>
-        </h2>
+        <h2>Projects</h2>
+        <ul>
+          <li>
+            <a href="/projects/codearena">CodeArena</a> — Distributed code execution
+          </li>
+          <li>
+            <a href="/projects/equityher">EquityHer</a> — AI-powered investment learning
+          </li>
+          <li>
+            <a href="/projects/simulated-souls">Simulated Souls</a> — AI storytelling and image generation
+          </li>
+        </ul>
+        <p>
+          <a href="/projects">All projects</a>
+        </p>
       </section>
 
       <hr />
@@ -46,6 +56,10 @@ export default function Home() {
           {" | "}
           <a href="https://www.linkedin.com/in/khushal-mehta/" target="_blank" rel="noreferrer">
             LinkedIn
+          </a>
+          {" | "}
+          <a href="https://x.com/khushalcodes" target="_blank" rel="noreferrer">
+            X
           </a>
           {" | "}
           <a href="/resume.pdf">Resume</a>
