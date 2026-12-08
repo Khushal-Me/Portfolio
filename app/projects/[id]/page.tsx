@@ -49,65 +49,53 @@ export default async function ProjectPage({ params }: { params: Promise<{ id: st
   }
 
   return (
-    <main className="page-shell project-page">
+    <main className="page-shell">
       <header className="site-header">
         <a className="site-name" href="/#top">
           Khushal Mehta
         </a>
         <nav aria-label="Project navigation">
           <a href="/#projects">All projects</a>
-          <a href="/resume.pdf">Resume (PDF)</a>
+          <a href="/resume.pdf">Resume</a>
         </nav>
       </header>
 
-      <section className="introduction" aria-labelledby="page-title">
-        <p className="eyebrow">Project</p>
-        <h1 id="page-title">{project.title}</h1>
-        <p className="intro-copy">{project.description}</p>
-        <p className="inline-links">
-          <a href={project.repoUrl} target="_blank" rel="noreferrer">
-            Source code
-          </a>
-          {project.demoUrl && project.demoUrl !== project.repoUrl && (
+      <h1>{project.title}</h1>
+      <p>{project.description}</p>
+      <p>
+        <strong>Tools:</strong> {project.techStack.join(", ")}
+      </p>
+      <p>
+        <a href={project.repoUrl} target="_blank" rel="noreferrer">
+          Source code
+        </a>
+        {project.demoUrl && project.demoUrl !== project.repoUrl && (
+          <>
+            {" · "}
             <a href={project.demoUrl} target="_blank" rel="noreferrer">
-              Live demo
+              Demo
             </a>
-          )}
-        </p>
-      </section>
-
-      <section className="content-section">
-        <div className="section-title">
-          <span className="section-number">01</span>
-          <h2>Overview</h2>
-        </div>
+          </>
+        )}
+      </p>
+      <hr />
+      <section>
+        <h2>Overview</h2>
         <p>{project.longDescription}</p>
       </section>
-
-      <section className="content-section">
-        <div className="section-title">
-          <span className="section-number">02</span>
-          <h2>What it does</h2>
-        </div>
-        <ul className="project-impact">
+      {project.impact.length > 0 && (
+        <section>
+          <h2>Highlights</h2>
+          <ul>
           {project.impact.map((item) => (
             <li key={item}>{item}</li>
           ))}
-        </ul>
-      </section>
-
-      <section className="content-section">
-        <div className="section-title">
-          <span className="section-number">03</span>
-          <h2>Tools</h2>
-        </div>
-        <p>{project.techStack.join(", ")}</p>
-      </section>
-
-      <footer className="site-footer">
-        <a href="/#projects">← Back to projects</a>
-        <a href="/#top">Back to top ↑</a>
-      </footer>
+          </ul>
+        </section>
+      )}
+      <p>
+        <a href="/#projects">← All projects</a>
+      </p>
     </main>
   )
 }
