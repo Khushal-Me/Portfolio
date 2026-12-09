@@ -25,7 +25,7 @@ export const metadata: Metadata = {
     images: [{ url: "/logo.png", alt: `${SITE_NAME} logo` }],
   },
   twitter: {
-    card: "summary_large_image",
+    card: "summary",
     title: `${SITE_NAME} | AI Engineer`,
     description: SITE_DESCRIPTION,
     images: ["/logo.png"],
