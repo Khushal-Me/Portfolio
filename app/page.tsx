@@ -1,6 +1,28 @@
 import { projects } from "@/lib/projects-data"
 import Image from "next/image"
 
+const featuredProjects = projects.slice(0, 3)
+const otherProjects = projects.slice(3)
+
+const publications = [
+  {
+    title: "A Multi-modal Framework for Dynamic Interactive Fiction: Integrating Large Language Models and Real-time Visual Synthesis",
+    organization: "The University of Western Ontario",
+    date: "Jul 22, 2025",
+    description:
+      "This research presents a novel framework that enhances interactive fiction by dynamically generating both story and visuals.",
+    url: "https://zenodo.org/records/25022900",
+  },
+  {
+    title: "Assessing the Impact of Acute Heat Stress on Photosynthetic Capacity and Recovery in Chlamydomonas reinhardtii",
+    organization: "The University of Western Ontario",
+    date: "Apr 6, 2023",
+    description:
+      "This study investigates the physiological effects of acute heat stress on the model green alga Chlamydomonas reinhardtii.",
+    url: "https://zenodo.org/records/25023529",
+  },
+]
+
 const experiences = [
   {
     title: "Software Engineer, AI",
@@ -42,6 +64,66 @@ const experiences = [
   },
 ]
 
+function ProjectEntry({ project }: { project: (typeof projects)[number] }) {
+  return (
+    <article className="entry project" id={project.id}>
+      <details>
+        <summary>
+          <h3>{project.title}</h3>
+          <p>{project.description}</p>
+        </summary>
+        <div className="project-content">
+          <p>{project.longDescription}</p>
+          <h4>Impact</h4>
+          <ul>
+            {project.impact.map((item) => (
+              <li key={item}>{item}</li>
+            ))}
+          </ul>
+          <p>
+            <strong>Tech stack:</strong> {project.techStack.join(", ")}
+          </p>
+          <p className="project-links">
+            <a href={project.repoUrl} target="_blank" rel="noreferrer">
+              Source code
+            </a>
+          </p>
+          <figure>
+            <Image
+              src={project.imageUrl}
+              alt={`${project.title} preview`}
+              width={1200}
+              height={675}
+              sizes="(max-width: 52rem) calc(100vw - 2rem), 800px"
+              loading="lazy"
+            />
+            <figcaption>{project.title} preview</figcaption>
+          </figure>
+          {project.screenshots.length > 0 && (
+            <div className="screenshots" aria-label={`${project.title} screenshots`}>
+              {project.screenshots.map((screenshot, index) => (
+                <figure key={screenshot}>
+                  <Image
+                    src={screenshot}
+                    alt={`${project.title} screenshot ${index + 1}`}
+                    width={1200}
+                    height={675}
+                    sizes="(max-width: 52rem) calc(100vw - 2rem), 800px"
+                    loading="lazy"
+                  />
+                  <figcaption>
+                    {project.title} screenshot {index + 1}
+                  </figcaption>
+                </figure>
+              ))}
+            </div>
+          )}
+        </div>
+      </details>
+    </article>
+  )
+}
+
 export default function Home() {
   return (
     <main className="page">
@@ -50,6 +132,7 @@ export default function Home() {
           <a href="#about">About</a>
           <a href="#experience">Experience</a>
           <a href="#projects">Projects</a>
+          <a href="#publications">Publications</a>
           <a href="#contact">Contact</a>
           <a href="/resume.pdf">Resume</a>
         </nav>
@@ -99,67 +182,38 @@ export default function Home() {
 
       <section id="projects">
         <h2>Projects</h2>
-        <p>My work in AI, web development, and innovative solutions.</p>
-        {projects.map((project) => (
-          <article className="entry project" id={project.id} key={project.id}>
-            <details>
-              <summary>
-                <h3>{project.title}</h3>
-                <p>{project.description}</p>
-              </summary>
-              <div className="project-content">
-                <p>{project.longDescription}</p>
-                <h4>Impact</h4>
-                <ul>
-                  {project.impact.map((item) => (
-                    <li key={item}>{item}</li>
-                  ))}
-                </ul>
-                <p>
-                  <strong>Tech stack:</strong> {project.techStack.join(", ")}
-                </p>
-                <p className="project-links">
-                  <a href={project.repoUrl} target="_blank" rel="noreferrer">
-                    Source code
-                  </a>
-                  {project.demoUrl && (
-                    <a href={project.demoUrl} target="_blank" rel="noreferrer">
-                      Demo
-                    </a>
-                  )}
-                </p>
-                <figure>
-                  <Image
-                    src={project.imageUrl}
-                    alt={`${project.title} preview`}
-                    width={1200}
-                    height={675}
-                    sizes="(max-width: 52rem) calc(100vw - 2rem), 800px"
-                    loading="lazy"
-                  />
-                  <figcaption>{project.title} preview</figcaption>
-                </figure>
-                {project.screenshots.length > 0 && (
-                  <div className="screenshots" aria-label={`${project.title} screenshots`}>
-                    {project.screenshots.map((screenshot, index) => (
-                      <figure key={screenshot}>
-                        <Image
-                          src={screenshot}
-                          alt={`${project.title} screenshot ${index + 1}`}
-                          width={1200}
-                          height={675}
-                          sizes="(max-width: 52rem) calc(100vw - 2rem), 800px"
-                          loading="lazy"
-                        />
-                        <figcaption>
-                          {project.title} screenshot {index + 1}
-                        </figcaption>
-                      </figure>
-                    ))}
-                  </div>
-                )}
-              </div>
-            </details>
+        <p>Selected work in AI, web development, and innovative solutions.</p>
+        {featuredProjects.map((project) => (
+          <ProjectEntry key={project.id} project={project} />
+        ))}
+        {otherProjects.length > 0 && (
+          <details className="more-projects">
+            <summary>More projects ({otherProjects.length})</summary>
+            {otherProjects.map((project) => (
+              <ProjectEntry key={project.id} project={project} />
+            ))}
+          </details>
+        )}
+      </section>
+
+      <section id="publications">
+        <h2>Publications</h2>
+        {publications.map((publication) => (
+          <article className="entry publication" key={publication.url}>
+            <h3>
+              <a href={publication.url} target="_blank" rel="noreferrer">
+                {publication.title}
+              </a>
+            </h3>
+            <p>
+              <strong>{publication.organization}</strong> · {publication.date}
+            </p>
+            <p>{publication.description}</p>
+            <p>
+              <a href={publication.url} target="_blank" rel="noreferrer">
+                View publication
+              </a>
+            </p>
           </article>
         ))}
       </section>
@@ -177,8 +231,18 @@ export default function Home() {
             </a>
           </li>
           <li>
+            <a href="https://scholar.google.com/citations?user=W_yGiR8AAAAJ&hl=en&authuser=1" target="_blank" rel="noreferrer">
+              Google Scholar
+            </a>
+          </li>
+          <li>
             <a href="https://www.linkedin.com/in/khushal-mehta/" target="_blank" rel="noreferrer">
               LinkedIn
+            </a>
+          </li>
+          <li>
+            <a href="https://x.com/khushalcodes" target="_blank" rel="noreferrer">
+              X
             </a>
           </li>
         </ul>

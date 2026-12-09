@@ -7,7 +7,7 @@ import Image from "next/image"
 import { motion } from "framer-motion"
 import { Badge } from "@/components/ui/badge"
 import { Card, CardContent, CardFooter } from "@/components/ui/card"
-import { ExternalLink, Github } from "lucide-react"
+import { Github } from "lucide-react"
 import type { Project } from "@/lib/projects-data"
 
 interface ProjectCardProps {
@@ -79,19 +79,6 @@ export default function ProjectCard({ project, onClick, index, isInView }: Proje
                   onClick={(e) => e.stopPropagation()}
                 >
                   <Github size={16} className="text-[#DFD0B8]" />
-                </motion.a>
-              )}
-              {project.demoUrl && (
-                <motion.a
-                  href={project.demoUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="p-2 bg-[#222831]/80 backdrop-blur-sm rounded-full hover:bg-[#948979] transition-all duration-300"
-                  whileHover={{ scale: 1.1 }}
-                  whileTap={{ scale: 0.9 }}
-                  onClick={(e) => e.stopPropagation()}
-                >
-                  <ExternalLink size={16} className="text-[#DFD0B8]" />
                 </motion.a>
               )}
             </div>

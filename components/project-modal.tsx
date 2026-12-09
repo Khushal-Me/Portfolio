@@ -5,7 +5,7 @@ import type React from "react"
 import { useState, useRef } from "react"
 import Image from "next/image"
 import { motion, AnimatePresence, useMotionValue, useSpring, useTransform } from "framer-motion"
-import { X, ExternalLink, Github, ChevronLeft, ChevronRight, Play } from "lucide-react"
+import { X, Github, ChevronLeft, ChevronRight, Play } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
 import { Dialog, DialogContent } from "@/components/ui/dialog"
@@ -22,14 +22,7 @@ export default function ProjectModal({ project, onClose }: ProjectModalProps) {
   const [direction, setDirection] = useState(0)
 
   // Refs for 3D effect on buttons
-  const demoButtonRef = useRef<HTMLButtonElement>(null)
   const codeButtonRef = useRef<HTMLButtonElement>(null)
-
-  // Motion values for demo button
-  const demoX = useMotionValue(0)
-  const demoY = useMotionValue(0)
-  const demoRotateX = useSpring(useTransform(demoY, [-20, 20], [5, -5]), { stiffness: 300, damping: 30 })
-  const demoRotateY = useSpring(useTransform(demoX, [-20, 20], [-5, 5]), { stiffness: 300, damping: 30 })
 
   // Motion values for code button
   const codeX = useMotionValue(0)
@@ -43,21 +36,6 @@ export default function ProjectModal({ project, onClose }: ProjectModalProps) {
 
   const prevImage = () => {
     setCurrentImageIndex((prevIndex) => (prevIndex === 0 ? project.screenshots.length - 1 : prevIndex - 1))
-  }
-
-  // Handle mouse move for demo button
-  function handleDemoMouseMove(event: React.MouseEvent<HTMLButtonElement>) {
-    if (!demoButtonRef.current) return
-
-    const rect = demoButtonRef.current.getBoundingClientRect()
-
-    // Calculate mouse position relative to the button center
-    const centerX = rect.left + rect.width / 2
-    const centerY = rect.top + rect.height / 2
-
-    // Update motion values
-    demoX.set(event.clientX - centerX)
-    demoY.set(event.clientY - centerY)
   }
 
   // Handle mouse move for code button
@@ -77,8 +55,6 @@ export default function ProjectModal({ project, onClose }: ProjectModalProps) {
 
   // Reset motion values on mouse leave
   function handleMouseLeave() {
-    demoX.set(0)
-    demoY.set(0)
     codeX.set(0)
     codeY.set(0)
   }
@@ -288,25 +264,6 @@ export default function ProjectModal({ project, onClose }: ProjectModalProps) {
               transition={{ delay: 0.6, duration: 0.4 }}
               style={{ perspective: 1000 }}
             >
-              <motion.div
-                style={{
-                  rotateX: demoRotateX,
-                  rotateY: demoRotateY,
-                  transformStyle: "preserve-3d",
-                }}
-              >
-                <Button
-                  ref={demoButtonRef}
-                  className="bg-[#948979] hover:bg-[#948979]/80 text-[#222831] w-full sm:w-auto"
-                  onClick={() => window.open(project.demoUrl, "_blank")}
-                  onMouseMove={handleDemoMouseMove}
-                  onMouseLeave={handleMouseLeave}
-                >
-                  <ExternalLink className="h-4 w-4 mr-2" />
-                  Live Demo
-                </Button>
-              </motion.div>
-
               <motion.div
                 style={{
                   rotateX: codeRotateX,

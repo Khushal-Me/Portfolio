@@ -106,6 +106,26 @@ h2 {
   outline-offset: 0.25rem;
 }
 
+.more-projects {
+  margin-top: 2rem;
+  border-top: 1px solid #393e46;
+}
+
+.more-projects > summary {
+  padding: 1rem 0;
+  cursor: pointer;
+  font-weight: 600;
+}
+
+.more-projects > summary:focus-visible {
+  outline: 2px solid #948979;
+  outline-offset: 0.25rem;
+}
+
+.publication h3 a {
+  text-decoration: none;
+}
+
 .project-content {
   padding-top: 0.5rem;
 }

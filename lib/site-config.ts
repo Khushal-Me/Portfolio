@@ -6,4 +6,6 @@ export const SITE_DESCRIPTION =
 export const SOCIAL_LINKS = [
   "https://github.com/Khushal-Me",
   "https://www.linkedin.com/in/khushal-mehta/",
+  "https://x.com/khushalcodes",
+  "https://scholar.google.com/citations?user=W_yGiR8AAAAJ&hl=en&authuser=1",
 ]
