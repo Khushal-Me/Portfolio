@@ -1,5 +1,6 @@
 import type { Metadata } from "next"
 import { notFound } from "next/navigation"
+import ProjectPageClient from "./project-page-client"
 import { projects } from "@/lib/projects-data"
 import { SITE_NAME, SITE_URL } from "@/lib/site-config"
 
@@ -48,48 +49,5 @@ export default async function ProjectPage({ params }: { params: Promise<{ id: st
     notFound()
   }
 
-  return (
-    <main className="page-shell">
-      <header className="site-header">
-        <a className="site-name" href="/#top">
-          Khushal Mehta
-        </a>
-        <nav aria-label="Project navigation">
-          <a href="/projects">All projects</a>
-          <a href="/resume.pdf">Resume</a>
-        </nav>
-      </header>
-
-      <hr />
-      <h1>{project.title}</h1>
-      <p>{project.description}</p>
-      <p>
-        <strong>Tools:</strong> {project.techStack.join(", ")}
-      </p>
-      <p>
-        <a href={project.repoUrl} target="_blank" rel="noreferrer">
-          Source code
-        </a>
-      </p>
-      <hr />
-      <section>
-        <h2>Overview</h2>
-        <p>{project.longDescription}</p>
-      </section>
-      {project.impact.length > 0 && (
-        <section>
-          <h2>Highlights</h2>
-          <ul>
-            {project.impact.map((item) => (
-              <li key={item}>{item}</li>
-            ))}
-          </ul>
-        </section>
-      )}
-      <p>
-        <a href="/projects">All projects</a>
-      </p>
-      <hr />
-    </main>
-  )
+  return <ProjectPageClient project={project} />
 }
