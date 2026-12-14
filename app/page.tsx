@@ -6,6 +6,15 @@ const otherProjects = projects.slice(3)
 
 const publications = [
   {
+    title:
+      "A Computational Search for Counterexamples to Sun's Sparse-Summand Conjectures: A Counterexample in OEIS A308656",
+    organization: "Zenodo",
+    date: "Dec 13, 2026",
+    description:
+      "An exact bitset scan of sixteen sparse-summand conjecture variants identifies OEIS A308656 counterexamples and independently verifies the smallest exception.",
+    url: "https://doi.org/10.5281/zenodo.25157553",
+  },
+  {
     title: "A Multi-modal Framework for Dynamic Interactive Fiction: Integrating Large Language Models and Real-time Visual Synthesis",
     organization: "The University of Western Ontario",
     date: "Jul 22, 2025",
