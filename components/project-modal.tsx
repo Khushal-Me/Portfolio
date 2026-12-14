@@ -17,6 +17,7 @@ interface ProjectModalProps {
 }
 
 export default function ProjectModal({ project, onClose }: ProjectModalProps) {
+  const [isOpen, setIsOpen] = useState(true)
   const [currentImageIndex, setCurrentImageIndex] = useState(0)
   const [showVideo, setShowVideo] = useState(false)
   const [direction, setDirection] = useState(0)
@@ -36,6 +37,10 @@ export default function ProjectModal({ project, onClose }: ProjectModalProps) {
 
   const prevImage = () => {
     setCurrentImageIndex((prevIndex) => (prevIndex === 0 ? project.screenshots.length - 1 : prevIndex - 1))
+  }
+
+  const handleOpenChange = (open: boolean) => {
+    setIsOpen(open)
   }
 
   // Handle mouse move for code button
@@ -59,25 +64,6 @@ export default function ProjectModal({ project, onClose }: ProjectModalProps) {
     codeY.set(0)
   }
 
-  const variants = {
-    hidden: { opacity: 0, scale: 0.95 },
-    visible: {
-      opacity: 1,
-      scale: 1,
-      transition: {
-        duration: 0.3,
-        ease: [0.6, 0.05, 0.01, 0.9],
-      },
-    },
-    exit: {
-      opacity: 0,
-      scale: 0.95,
-      transition: {
-        duration: 0.2,
-      },
-    },
-  }
-
   const slideVariants = {
     enter: (direction: number) => ({
       x: direction > 0 ? 300 : -300,
@@ -94,9 +80,16 @@ export default function ProjectModal({ project, onClose }: ProjectModalProps) {
   }
 
   return (
-    <Dialog open={true} onOpenChange={() => onClose()}>
-      <DialogContent className="max-w-4xl w-[90vw] max-h-[90vh] overflow-y-auto bg-[#222831] border-[#948979] p-0">
-        <motion.div initial="hidden" animate="visible" exit="exit" variants={variants}>
+    <Dialog open={isOpen} onOpenChange={handleOpenChange}>
+      <DialogContent
+        className="max-w-4xl w-[90vw] max-h-[90vh] overflow-y-auto bg-[#222831] border-[#948979] p-0"
+        onAnimationEnd={(event) => {
+          if (!isOpen && event.target === event.currentTarget && event.animationName === "dialog-out") {
+            onClose()
+          }
+        }}
+      >
+        <div>
           <div className="relative">
             <div className="relative h-64 sm:h-80 md:h-96 w-full">
               {!showVideo ? (
@@ -188,82 +181,47 @@ export default function ProjectModal({ project, onClose }: ProjectModalProps) {
               variant="ghost"
               size="icon"
               className="absolute top-4 right-4 bg-[#222831]/70 hover:bg-[#222831] text-[#DFD0B8] z-10"
-              onClick={onClose}
+              onClick={() => handleOpenChange(false)}
             >
               <X className="h-6 w-6" />
             </Button>
           </div>
 
           <div className="p-6">
-            <motion.h2
-              className="text-2xl font-bold text-[#DFD0B8] mb-4"
-              initial={{ opacity: 0, y: -10 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: 0.2, duration: 0.4 }}
-            >
+            <h2 className="text-2xl font-bold text-[#DFD0B8] mb-4">
               {project.title}
-            </motion.h2>
+            </h2>
 
-            <motion.p
-              className="text-[#DFD0B8]/90 mb-6"
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              transition={{ delay: 0.3, duration: 0.4 }}
-            >
+            <p className="text-[#DFD0B8]/90 mb-6">
               {project.longDescription}
-            </motion.p>
+            </p>
 
-            <motion.div
-              className="mb-6"
-              initial={{ opacity: 0, y: 10 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: 0.4, duration: 0.4 }}
-            >
+            <div className="mb-6">
               <h3 className="text-lg font-semibold text-[#DFD0B8] mb-2">Tech Stack</h3>
               <div className="flex flex-wrap gap-2">
-                {project.techStack.map((tech, index) => (
+                {project.techStack.map((tech) => (
                   <motion.div
                     key={tech}
-                    initial={{ opacity: 0, scale: 0.8 }}
-                    animate={{ opacity: 1, scale: 1 }}
-                    transition={{ delay: 0.4 + index * 0.05, duration: 0.3 }}
                     whileHover={{ scale: 1.05, y: -2 }}
                   >
                     <Badge className="bg-[#948979] text-[#222831]">{tech}</Badge>
                   </motion.div>
                 ))}
               </div>
-            </motion.div>
+            </div>
 
-            <motion.div
-              className="mb-6"
-              initial={{ opacity: 0, y: 10 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: 0.5, duration: 0.4 }}
-            >
+            <div className="mb-6">
               <h3 className="text-lg font-semibold text-[#DFD0B8] mb-2">Impact</h3>
               <ul className="list-disc list-inside text-[#DFD0B8]/90">
                 {project.impact.map((item, index) => (
-                  <motion.li
-                    key={index}
-                    className="mb-1"
-                    initial={{ opacity: 0, x: -10 }}
-                    animate={{ opacity: 1, x: 0 }}
-                    transition={{ delay: 0.5 + index * 0.1, duration: 0.3 }}
-                  >
+                  <li key={index} className="mb-1">
                     {item}
-                  </motion.li>
+                  </li>
                 ))}
               </ul>
-            </motion.div>
+            </div>
 
-            <motion.div
-              className="flex flex-col sm:flex-row gap-4"
-              initial={{ opacity: 0, y: 10 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: 0.6, duration: 0.4 }}
-              style={{ perspective: 1000 }}
-            >
+            <div className="flex flex-col sm:flex-row gap-4" style={{ perspective: 1000 }}>
               <motion.div
                 style={{
                   rotateX: codeRotateX,
@@ -283,9 +241,9 @@ export default function ProjectModal({ project, onClose }: ProjectModalProps) {
                   View Code
                 </Button>
               </motion.div>
-            </motion.div>
+            </div>
           </div>
-        </motion.div>
+        </div>
       </DialogContent>
     </Dialog>
   )

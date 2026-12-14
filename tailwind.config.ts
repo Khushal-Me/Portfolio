@@ -67,6 +67,38 @@ const config = {
         sm: "calc(var(--radius) - 4px)",
       },
       keyframes: {
+        "dialog-in": {
+          from: { opacity: "0", scale: "0.96" },
+          to: { opacity: "1", scale: "1" },
+        },
+        "dialog-out": {
+          from: { opacity: "1", scale: "1" },
+          to: { opacity: "0", scale: "0.96" },
+        },
+        "overlay-in": {
+          from: { opacity: "0" },
+          to: { opacity: "1" },
+        },
+        "overlay-out": {
+          from: { opacity: "1" },
+          to: { opacity: "0" },
+        },
+        "menu-in": {
+          from: { opacity: "0", scale: "0.97" },
+          to: { opacity: "1", scale: "1" },
+        },
+        "menu-out": {
+          from: { opacity: "1", scale: "1" },
+          to: { opacity: "0", scale: "0.97" },
+        },
+        "toast-in": {
+          from: { opacity: "0", scale: "0.98" },
+          to: { opacity: "1", scale: "1" },
+        },
+        "toast-out": {
+          from: { opacity: "1", scale: "1" },
+          to: { opacity: "0", scale: "0.98" },
+        },
         "accordion-down": {
           from: { height: "0" },
           to: { height: "var(--radix-accordion-content-height)" },
@@ -77,8 +109,16 @@ const config = {
         },
       },
       animation: {
-        "accordion-down": "accordion-down 0.2s ease-out",
-        "accordion-up": "accordion-up 0.2s ease-out",
+        "dialog-in": "dialog-in 250ms ease-out",
+        "dialog-out": "dialog-out 150ms ease-in",
+        "overlay-in": "overlay-in 250ms ease-out",
+        "overlay-out": "overlay-out 150ms ease-in",
+        "menu-in": "menu-in 250ms ease-out",
+        "menu-out": "menu-out 150ms ease-in",
+        "toast-in": "toast-in 250ms ease-out",
+        "toast-out": "toast-out 150ms ease-in",
+        "accordion-down": "accordion-down 250ms ease-out",
+        "accordion-up": "accordion-up 150ms ease-in",
       },
     },
   },
