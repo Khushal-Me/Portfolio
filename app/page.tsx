@@ -7,6 +7,7 @@ import HoverPlate from "@/components/fx/HoverPlate"
 import BeamDiagram from "@/components/fx/BeamDiagram"
 import CommandPalette from "@/components/fx/CommandPalette"
 import AmbientCanvas from "@/components/fx/AmbientCanvas"
+import MarginRails from "@/components/fx/MarginRails"
 import Reveal from "@/components/fx/Reveal"
 import { System3D } from "@/components/fx/HeavyFx"
 
@@ -160,6 +161,7 @@ export default function Home() {
   return (
     <main className="page">
       <AmbientCanvas />
+      <MarginRails />
       <HoverPlate />
       <CommandPalette />
       <header className="site-header">
