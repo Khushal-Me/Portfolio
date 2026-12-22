@@ -1,0 +1,94 @@
+"use client"
+import { useEffect, useRef, useState } from "react"
+
+/**
+ * Cursor-chasing project screenshot plate + contextual OPEN badge.
+ * Also owns small page enhancements: per-row background tint on hover and
+ * one-project-accordion-open-at-a-time.
+ */
+export default function HoverPlate() {
+  const plateRef = useRef<HTMLDivElement>(null)
+  const cursorRef = useRef<HTMLDivElement>(null)
+  const [img, setImg] = useState<string>("")
+  const [visible, setVisible] = useState(false)
+
+  useEffect(() => {
+    // One project accordion open at a time (details/summary semantics kept).
+    const onToggle = (e: Event) => {
+      const d = e.target as HTMLDetailsElement
+      if (!d.open || !d.closest(".entry.project")) return
+      document.querySelectorAll<HTMLDetailsElement>(".entry.project details[open]").forEach((o) => {
+        if (o !== d) o.open = false
+      })
+    }
+    document.addEventListener("toggle", onToggle, true)
+
+    if (!window.matchMedia("(pointer: fine)").matches) {
+      return () => document.removeEventListener("toggle", onToggle, true)
+    }
+    const plate = plateRef.current
+    const cursor = cursorRef.current
+    if (!plate || !cursor) return () => document.removeEventListener("toggle", onToggle, true)
+
+    let tx = window.innerWidth / 2, ty = window.innerHeight / 2
+    let px = tx, py = ty, lastX = tx, raf = 0
+    const onMove = (e: PointerEvent) => {
+      tx = e.clientX; ty = e.clientY
+      cursor.style.left = `${tx}px`
+      cursor.style.top = `${ty}px`
+    }
+    const follow = () => {
+      px += (tx - px) * 0.11
+      py += (ty - py) * 0.11
+      const rot = Math.max(-9, Math.min(9, (tx - lastX) * 0.35))
+      lastX = tx
+      plate.style.left = `${px}px`
+      plate.style.top = `${py}px`
+      plate.style.transform = `translate(-50%,-58%) rotate(${rot}deg) scale(${plate.dataset.visible === "1" ? 1 : 0.9})`
+      raf = requestAnimationFrame(follow)
+    }
+    raf = requestAnimationFrame(follow)
+    window.addEventListener("pointermove", onMove, { passive: true })
+
+    const rows = Array.from(document.querySelectorAll<HTMLElement>("[data-hover-image]"))
+    const cleanups: Array<() => void> = []
+    for (const row of rows) {
+      const enter = () => {
+        const src = row.dataset.hoverImage
+        if (src) setImg(src)
+        setVisible(true)
+        plate.dataset.visible = "1"
+        cursor.classList.add("big")
+        cursor.textContent = "OPEN"
+        const tint = row.dataset.tint
+        if (tint) document.documentElement.style.setProperty("--page-tint", tint)
+      }
+      const leave = () => {
+        setVisible(false)
+        plate.dataset.visible = "0"
+        cursor.classList.remove("big")
+        cursor.textContent = ""
+        document.documentElement.style.setProperty("--page-tint", "#222831")
+      }
+      row.addEventListener("pointerenter", enter)
+      row.addEventListener("pointerleave", leave)
+      cleanups.push(() => { row.removeEventListener("pointerenter", enter); row.removeEventListener("pointerleave", leave) })
+    }
+    return () => {
+      document.removeEventListener("toggle", onToggle, true)
+      window.removeEventListener("pointermove", onMove)
+      cancelAnimationFrame(raf)
+      cleanups.forEach((fn) => fn())
+    }
+  }, [])
+
+  return (
+    <>
+      <div ref={plateRef} className="hover-plate" data-visible="0" style={{ opacity: visible ? 1 : 0 }} aria-hidden="true">
+        {img ? // eslint-disable-next-line @next/next/no-img-element
+          <img src={img} alt="" /> : null}
+      </div>
+      <div ref={cursorRef} className="cursor-badge" aria-hidden="true" />
+    </>
+  )
+}

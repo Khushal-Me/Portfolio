@@ -1,5 +1,24 @@
 import { projects } from "@/lib/projects-data"
 import Image from "next/image"
+import LivingName from "@/components/fx/LivingName"
+import ScrambleHeading from "@/components/fx/ScrambleHeading"
+import MagneticLink from "@/components/fx/MagneticLink"
+import MarginRails from "@/components/fx/MarginRails"
+import HoverPlate from "@/components/fx/HoverPlate"
+import BeamDiagram from "@/components/fx/BeamDiagram"
+import CommandPalette from "@/components/fx/CommandPalette"
+import AmbientCanvas from "@/components/fx/AmbientCanvas"
+import Reveal from "@/components/fx/Reveal"
+import { System3D, OrbitStack } from "@/components/fx/HeavyFx"
+
+const PROJECT_TINTS: Record<string, string> = {
+  codearena: "#2a2118",
+  equityher: "#1d2a24",
+  "simulated-souls": "#261d33",
+  conscient: "#1d2a2e",
+  "support-wise": "#2e2620",
+  "macro-mind": "#1d2e2a",
+}
 
 const featuredProjects = projects.slice(0, 3)
 const otherProjects = projects.slice(3)
@@ -75,7 +94,12 @@ const experiences = [
 
 function ProjectEntry({ project }: { project: (typeof projects)[number] }) {
   return (
-    <article className="entry project" id={project.id}>
+    <article
+      className="entry project"
+      id={project.id}
+      data-hover-image={project.imageUrl}
+      data-tint={PROJECT_TINTS[project.id] ?? "#262e3a"}
+    >
       <details>
         <summary>
           <h3>{project.title}</h3>
@@ -136,34 +160,53 @@ function ProjectEntry({ project }: { project: (typeof projects)[number] }) {
 export default function Home() {
   return (
     <main className="page">
+      <AmbientCanvas />
+      <MarginRails />
+      <HoverPlate />
+      <CommandPalette />
       <header className="site-header">
         <nav aria-label="Main navigation">
-          <a href="#about">About</a>
-          <a href="#experience">Experience</a>
-          <a href="#projects">Projects</a>
-          <a href="#publications">Publications</a>
-          <a href="#contact">Contact</a>
-          <a href="/resume.pdf">Resume</a>
+          <MagneticLink href="#about">About</MagneticLink>
+          <MagneticLink href="#experience">Experience</MagneticLink>
+          <MagneticLink href="#projects">Projects</MagneticLink>
+          <MagneticLink href="#publications">Publications</MagneticLink>
+          <MagneticLink href="#contact">Contact</MagneticLink>
+          <MagneticLink href="/resume.pdf">Resume</MagneticLink>
         </nav>
       </header>
 
       <section className="intro" id="top">
-        <h1>Khushal Mehta, AI Engineer</h1>
-        <p>Building human-first AI</p>
+        <LivingName text="Khushal Mehta, AI Engineer" />
+        <p className="tagline">Building <em>human-first AI</em></p>
+        <p className="fx-hint">Move your cursor · hover the projects · drag the system · press ⌘K</p>
       </section>
 
       <section id="about">
-        <h2>About Me</h2>
-        <p>
-          AI Engineer working across machine learning, NLP, and full-stack development. Currently building LLM and RAG
-          integrations for enterprise logistics; previously developed AWS-based ML services at Zintlr AI.
-        </p>
+        <ScrambleHeading>About Me</ScrambleHeading>
+        <Reveal>
+          <p>
+            AI Engineer working across machine learning, NLP, and full-stack development. Currently building LLM and RAG
+            integrations for enterprise logistics; previously developed AWS-based ML services at Zintlr AI.
+          </p>
+          <p><span className="hand-note">scientist first, engineer second — algae → AI fiction → a math counterexample → production AI</span></p>
+        </Reveal>
+      </section>
+
+      <section id="system" className="system3d-section" aria-label="The System: interactive 3D map of my work">
+        <ScrambleHeading>The System</ScrambleHeading>
+        <Reveal>
+          <System3D />
+        </Reveal>
       </section>
 
       <section id="experience">
-        <h2>Experience</h2>
-        {experiences.map((experience) => (
-          <article className="entry experience" key={experience.title}>
+        <ScrambleHeading>Experience</ScrambleHeading>
+        {experiences.map((experience, index) => (
+          <article
+            className="entry experience"
+            key={experience.title}
+            id={index === 0 ? "experience-logistics" : "experience-zintlr"}
+          >
             <details>
               <summary>
                 <h3>{experience.title}</h3>
@@ -180,6 +223,12 @@ export default function Home() {
                     <li key={item}>{item}</li>
                   ))}
                 </ul>
+                {index === 0 && (
+                  <>
+                    <BeamDiagram />
+                    <OrbitStack />
+                  </>
+                )}
                 <p>
                   <strong>Technologies:</strong> {experience.technologies.join(", ")}
                 </p>
@@ -190,8 +239,8 @@ export default function Home() {
       </section>
 
       <section id="projects">
-        <h2>Projects</h2>
-        <p>Selected work in AI, web development, and innovative solutions.</p>
+        <ScrambleHeading>Projects</ScrambleHeading>
+        <p>Selected work in AI, web development, and innovative solutions. <span className="hand-note">hover me ↓</span></p>
         {featuredProjects.map((project) => (
           <ProjectEntry key={project.id} project={project} />
         ))}
@@ -206,7 +255,7 @@ export default function Home() {
       </section>
 
       <section id="publications">
-        <h2>Publications</h2>
+        <ScrambleHeading>Publications</ScrambleHeading>
         {publications.map((publication) => (
           <article className="entry publication" key={publication.url}>
             <h3>
@@ -228,31 +277,23 @@ export default function Home() {
       </section>
 
       <section id="contact">
-        <h2>Get In Touch</h2>
+        <ScrambleHeading>Get In Touch</ScrambleHeading>
         <p>I&apos;m always open to discussing new projects, opportunities, or partnerships. Feel free to reach out!</p>
         <ul className="contact-links">
           <li>
-            <a href="mailto:khushaldemehta@gmail.com">khushaldemehta@gmail.com</a>
+            <MagneticLink href="mailto:khushaldemehta@gmail.com">khushaldemehta@gmail.com</MagneticLink>
           </li>
           <li>
-            <a href="https://github.com/Khushal-Me" target="_blank" rel="noreferrer">
-              GitHub
-            </a>
+            <MagneticLink href="https://github.com/Khushal-Me" external>GitHub</MagneticLink>
           </li>
           <li>
-            <a href="https://scholar.google.com/citations?user=W_yGiR8AAAAJ&hl=en&authuser=1" target="_blank" rel="noreferrer">
-              Google Scholar
-            </a>
+            <MagneticLink href="https://scholar.google.com/citations?user=W_yGiR8AAAAJ&hl=en&authuser=1" external>Google Scholar</MagneticLink>
           </li>
           <li>
-            <a href="https://www.linkedin.com/in/khushal-mehta/" target="_blank" rel="noreferrer">
-              LinkedIn
-            </a>
+            <MagneticLink href="https://www.linkedin.com/in/khushal-mehta/" external>LinkedIn</MagneticLink>
           </li>
           <li>
-            <a href="https://x.com/khushalcodes" target="_blank" rel="noreferrer">
-              X
-            </a>
+            <MagneticLink href="https://x.com/khushalcodes" external>X</MagneticLink>
           </li>
         </ul>
       </section>
