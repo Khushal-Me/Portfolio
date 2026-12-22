@@ -188,7 +188,6 @@ export default function Home() {
             AI Engineer working across machine learning, NLP, and full-stack development. Currently building LLM and RAG
             integrations for enterprise logistics; previously developed AWS-based ML services at Zintlr AI.
           </p>
-          <p><span className="hand-note">scientist first, engineer second — algae → AI fiction → a math counterexample → production AI</span></p>
         </Reveal>
       </section>
 
@@ -207,7 +206,8 @@ export default function Home() {
             key={experience.title}
             id={index === 0 ? "experience-logistics" : "experience-zintlr"}
           >
-            <details>
+            {/* logistics role open by default so the beam + orbiting stack are alive on arrival */}
+            <details open={index === 0}>
               <summary>
                 <h3>{experience.title}</h3>
                 <p>
