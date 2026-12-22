@@ -3,13 +3,12 @@ import Image from "next/image"
 import LivingName from "@/components/fx/LivingName"
 import ScrambleHeading from "@/components/fx/ScrambleHeading"
 import MagneticLink from "@/components/fx/MagneticLink"
-import MarginRails from "@/components/fx/MarginRails"
 import HoverPlate from "@/components/fx/HoverPlate"
 import BeamDiagram from "@/components/fx/BeamDiagram"
 import CommandPalette from "@/components/fx/CommandPalette"
 import AmbientCanvas from "@/components/fx/AmbientCanvas"
 import Reveal from "@/components/fx/Reveal"
-import { System3D, OrbitStack } from "@/components/fx/HeavyFx"
+import { System3D } from "@/components/fx/HeavyFx"
 
 const PROJECT_TINTS: Record<string, string> = {
   codearena: "#2a2118",
@@ -161,7 +160,6 @@ export default function Home() {
   return (
     <main className="page">
       <AmbientCanvas />
-      <MarginRails />
       <HoverPlate />
       <CommandPalette />
       <header className="site-header">
@@ -178,7 +176,6 @@ export default function Home() {
       <section className="intro" id="top">
         <LivingName text="Khushal Mehta, AI Engineer" />
         <p className="tagline">Building <em>human-first AI</em></p>
-        <p className="fx-hint">Move your cursor · hover the projects · drag the system · press ⌘K</p>
       </section>
 
       <section id="about">
@@ -206,7 +203,7 @@ export default function Home() {
             key={experience.title}
             id={index === 0 ? "experience-logistics" : "experience-zintlr"}
           >
-            {/* logistics role open by default so the beam + orbiting stack are alive on arrival */}
+            {/* logistics role open by default so the beam diagram is alive on arrival */}
             <details open={index === 0}>
               <summary>
                 <h3>{experience.title}</h3>
@@ -223,12 +220,7 @@ export default function Home() {
                     <li key={item}>{item}</li>
                   ))}
                 </ul>
-                {index === 0 && (
-                  <>
-                    <BeamDiagram />
-                    <OrbitStack />
-                  </>
-                )}
+                {index === 0 && <BeamDiagram />}
                 <p>
                   <strong>Technologies:</strong> {experience.technologies.join(", ")}
                 </p>

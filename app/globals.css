@@ -13,11 +13,13 @@
 
 html {
   scroll-behavior: smooth;
+  overflow-x: clip;
 }
 
 body {
   margin: 0;
   line-height: 1.6;
+  overflow-x: clip;
 }
 
 a {
@@ -203,7 +205,6 @@ body { background: var(--page-tint); transition: background 0.8s ease; }
 .living-ch { display: inline-block; transition: transform 0.18s ease-out, color 0.18s; will-change: transform; }
 .intro .tagline { color: var(--muted); font-size: 1.15rem; }
 .intro .tagline em { color: var(--accent); font-style: normal; }
-.fx-hint { font-size: 0.72rem; letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted); opacity: 0.8; }
 .hand-note { font-family: "Segoe Script", "Bradley Hand", cursive; color: var(--accent); font-size: 0.95rem; display: inline-block; transform: rotate(-2deg); }
 
 .reveal { opacity: 0; transform: translateY(26px); filter: blur(6px);
@@ -218,19 +219,6 @@ body { background: var(--page-tint); transition: background 0.8s ease; }
 .magnetic-link:hover .magnetic-roll > span, .magnetic-link:focus-visible .magnetic-roll > span { transform: translateY(-1.6em); }
 .contact-links .magnetic-link { border: 1px solid var(--line); border-radius: 999px; padding: 0.45rem 1.1rem; }
 .contact-links .magnetic-link:hover { border-color: var(--accent); }
-
-/* margin rails */
-.rail { position: fixed; top: 0; height: 100vh; height: 100dvh; width: 180px; z-index: 5;
-  display: none; flex-direction: column; justify-content: space-between; padding: 2rem 1.5rem;
-  font-size: 0.68rem; letter-spacing: 0.16em; text-transform: uppercase; color: var(--muted); }
-@media (min-width: 1180px) { .rail { display: flex; } }
-.rail-left { left: max(0px, calc(50% - 590px)); }
-.rail-right { right: max(0px, calc(50% - 590px)); text-align: right; align-items: flex-end; }
-.rail nav { display: flex; flex-direction: column; gap: 0.9rem; }
-.rail nav a { color: var(--muted); text-decoration: none; transition: color 0.3s, transform 0.3s; }
-.rail nav a.on { color: var(--accent); transform: translateX(6px); }
-.rail-progress { width: 2px; height: 120px; background: var(--line); position: relative; }
-.rail-progress i { position: absolute; top: 0; left: 0; width: 100%; background: var(--accent); display: block; }
 
 /* entries / accordions */
 .entry { border-radius: 0.75rem; padding-left: 0.6rem; padding-right: 0.6rem; transition: background 0.3s ease; }
@@ -262,32 +250,9 @@ body { background: var(--page-tint); transition: background 0.8s ease; }
 .beam-big span { color: var(--accent); font-variant-numeric: tabular-nums; }
 .beam-note { color: #c2b49d; margin: 0.35rem 0 0; }
 
-/* orbiting stack */
-.orbit-wrap { margin: 1rem 0; }
-.orbit-box { position: relative; height: 340px; border: 1px dashed var(--line); border-radius: 1rem;
-  overflow: hidden; background: rgba(255, 255, 255, 0.015); touch-action: pan-y; cursor: grab; }
-.orbit-box:active { cursor: grabbing; }
-.orbit-canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
-.orbit-loading { height: 340px; display: grid; place-items: center; color: var(--muted); border: 1px dashed var(--line); border-radius: 1rem; }
-.orbit-core { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); z-index: 25;
-  width: 86px; height: 86px; border-radius: 50%; display: flex; flex-direction: column; align-items: center; justify-content: center;
-  background: radial-gradient(circle at 35% 32%, #f7e3b0, var(--accent) 45%, #8a6a2f 100%);
-  color: #241a08; box-shadow: 0 0 44px rgba(232, 196, 118, 0.55); animation: core-pulse 3.2s ease-in-out infinite; pointer-events: none; }
-.orbit-core span { font-weight: 900; font-size: 1.25rem; line-height: 1; }
-.orbit-core small { font-size: 0.55rem; letter-spacing: 0.22em; font-weight: 700; }
-@keyframes core-pulse { 0%, 100% { box-shadow: 0 0 34px rgba(232, 196, 118, 0.45); } 50% { box-shadow: 0 0 58px rgba(232, 196, 118, 0.75); } }
-.planet { position: absolute; left: 0; top: 0; padding: 0.42rem 0.85rem; border-radius: 999px;
-  border: 1px solid #c2b49d; background: #2b323d; color: var(--cream); font: inherit; font-weight: 600;
-  cursor: pointer; white-space: nowrap; will-change: transform, opacity; }
-.planet:hover, .planet:focus-visible, .planet.inspecting { border-color: var(--accent); color: var(--accent);
-  box-shadow: 0 0 22px rgba(232, 196, 118, 0.45); outline: none; }
-.orbit-inspect { min-height: 4.6rem; padding: 0.8rem 0.2rem 0; }
-.orbit-inspect p { margin: 0; }
-.orbit-ring-label { color: var(--muted); font-size: 0.85em; text-transform: uppercase; letter-spacing: 0.1em; }
-.orbit-hint { color: var(--muted); }
-
 /* Three.js system — container/HUD/labels matched to the approved mockup */
-.system3d-section { width: min(1120px, calc(100vw - 36px)); margin-left: 50%; transform: translateX(-50%); }
+.system3d-section { --system-w: min(1120px, calc(100vw - 36px)); width: var(--system-w);
+  margin-left: calc((100% - var(--system-w)) / 2); }
 .system3d { position: relative; height: 600px; border: 1px solid var(--line); border-radius: 18px;
   overflow: hidden; touch-action: pan-y;
   background: radial-gradient(760px 460px at 50% 46%, rgba(226,166,90,.075), transparent 68%),
@@ -348,20 +313,17 @@ body { background: var(--page-tint); transition: background 0.8s ease; }
 .palette-empty { padding: 0.8rem 1.1rem; color: var(--muted); margin: 0; }
 
 @media (max-width: 640px) {
-  .system3d-section { width: calc(100vw - 24px); }
+  .system3d-section { --system-w: calc(100vw - 24px); }
   .system3d, .system3d-loading { height: 540px; }
   .system3d-stats { display: none; }
   .system3d-hint { bottom: 64px; left: 16px; max-width: 60%; }
   .system3d-label.minor { display: none; }
   .system3d-modes { right: 12px; bottom: 12px; }
   .system3d-modes button { padding: 8px 12px; }
-  .orbit-box { height: 300px; }
-  .planet { padding: 0.34rem 0.62rem; }
   .hover-plate { display: none; }
 }
 @media (prefers-reduced-motion: reduce) {
   .reveal { opacity: 1; transform: none; filter: none; transition: none; }
-  .orbit-core { animation: none; }
   .entry details[open] .project-content, .entry details[open] .experience-content { animation: none; }
   body { transition: none; }
 }
