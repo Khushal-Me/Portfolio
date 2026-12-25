@@ -7,10 +7,66 @@ function formatSeconds(s: number) {
   return `${s.toFixed(1)}s`
 }
 
+const BEADS = [
+  { r: 5, fill: "#e8c476", phase: 0 },
+  { r: 3.5, fill: "#dfd0b8", phase: 1 / 3 },
+  { r: 3.5, fill: "#dfd0b8", phase: 2 / 3 },
+]
+
 export default function BeamDiagram() {
   const ref = useRef<HTMLDivElement>(null)
+  const pathRef = useRef<SVGPathElement>(null)
+  const beadRefs = useRef<(SVGCircleElement | null)[]>([])
   const [label, setLabel] = useState("3h 00m")
   const started = useRef(false)
+
+  // Beads travel the path via rAF + getPointAtLength. (SMIL motion animation
+  // doesn't run in iOS Safari, leaving the circles stuck at 0,0.)
+  useEffect(() => {
+    const el = ref.current
+    const path = pathRef.current
+    if (!el || !path) return
+    const length = path.getTotalLength()
+    const place = (t: number) => {
+      BEADS.forEach((bead, i) => {
+        const circle = beadRefs.current[i]
+        if (!circle) return
+        const p = path.getPointAtLength(((t + bead.phase) % 1) * length)
+        circle.setAttribute("cx", String(p.x))
+        circle.setAttribute("cy", String(p.y))
+      })
+    }
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      // Static, spread along the path.
+      const spread = [0.15, 0.5, 0.85]
+      BEADS.forEach((_, i) => {
+        const circle = beadRefs.current[i]
+        if (!circle) return
+        const p = path.getPointAtLength(spread[i] * length)
+        circle.setAttribute("cx", String(p.x))
+        circle.setAttribute("cy", String(p.y))
+      })
+      return
+    }
+    place(0)
+    let raf = 0
+    let start: number | undefined
+    const step = (now: number) => {
+      if (start === undefined) start = now
+      place(((now - start) % 1800) / 1800)
+      raf = requestAnimationFrame(step)
+    }
+    const io = new IntersectionObserver((entries) => {
+      if (entries[0].isIntersecting) {
+        if (!raf) { start = undefined; raf = requestAnimationFrame(step) }
+      } else if (raf) {
+        cancelAnimationFrame(raf)
+        raf = 0
+      }
+    }, { threshold: 0 })
+    io.observe(el)
+    return () => { io.disconnect(); if (raf) cancelAnimationFrame(raf) }
+  }, [])
 
   useEffect(() => {
     const el = ref.current
@@ -42,17 +98,18 @@ export default function BeamDiagram() {
             <stop offset="1" stopColor="#e8c476" />
           </linearGradient>
         </defs>
-        <path id="beam-path" d="M90 48 C 240 6, 400 90, 550 48" fill="none" stroke="url(#beam-g)" strokeWidth="2" strokeDasharray="5 6" />
-        <circle r="5" fill="#e8c476">
-          <animateMotion dur="1.8s" repeatCount="indefinite"><mpath href="#beam-path" /></animateMotion>
-        </circle>
-        <circle r="3.5" fill="#dfd0b8">
-          <animateMotion dur="1.8s" begin="0.6s" repeatCount="indefinite"><mpath href="#beam-path" /></animateMotion>
-        </circle>
-        <circle r="3.5" fill="#dfd0b8">
-          <animateMotion dur="1.8s" begin="1.2s" repeatCount="indefinite"><mpath href="#beam-path" /></animateMotion>
-        </circle>
-        <g fill="#dfd0b8" fontSize="14" textAnchor="middle">
+        <path ref={pathRef} d="M90 48 C 240 6, 400 90, 550 48" fill="none" stroke="url(#beam-g)" strokeWidth="2" strokeDasharray="5 6" />
+        {BEADS.map((bead, i) => (
+          <circle
+            key={i}
+            ref={(node) => { beadRefs.current[i] = node }}
+            cx={90}
+            cy={48}
+            r={bead.r}
+            fill={bead.fill}
+          />
+        ))}
+        <g fill="#dfd0b8" fontSize="16" textAnchor="middle">
           <text x="90" y="88">company data</text>
           <text x="320" y="24">AI</text>
           <text x="550" y="88">answer</text>

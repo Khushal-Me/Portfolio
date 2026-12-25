@@ -27,9 +27,16 @@ export default function LivingName({ text }: { text: string }) {
   }, [])
   return (
     <h1 ref={ref} aria-label={text}>
-      {text.split("").map((c, i) =>
-        c === " " ? " " : <span key={i} className="living-ch" aria-hidden="true">{c}</span>
-      )}
+      {text.split(" ").map((word, w, words) => (
+        <span key={w} aria-hidden="true">
+          <span className="living-word">
+            {word.split("").map((c, i) => (
+              <span key={i} className="living-ch">{c}</span>
+            ))}
+          </span>
+          {w < words.length - 1 ? " " : null}
+        </span>
+      ))}
     </h1>
   )
 }

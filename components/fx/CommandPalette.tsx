@@ -6,7 +6,6 @@ const COMMANDS: Cmd[] = [
   { label: "About", go: "#about" },
   { label: "The System (3D work map)", go: "#system" },
   { label: "Experience", go: "#experience" },
-  { label: "My stack, in orbit", go: "#experience" },
   { label: "Projects", go: "#projects" },
   { label: "CodeArena", go: "#codearena" },
   { label: "EquityHer", go: "#equityher" },
@@ -42,21 +41,45 @@ export default function CommandPalette() {
   }, [])
 
   useEffect(() => { if (open) inputRef.current?.focus() }, [open])
-  if (!open) return null
+
+  // Lock page scroll while open so the backdrop doesn't scroll the page
+  // behind it on touch devices.
+  useEffect(() => {
+    if (!open) return
+    const prev = document.documentElement.style.overflow
+    document.documentElement.style.overflow = "hidden"
+    return () => { document.documentElement.style.overflow = prev }
+  }, [open])
 
   const run = (cmd: Cmd) => {
     setOpen(false)
     if (cmd.go.startsWith("#")) {
       const el = document.querySelector(cmd.go)
       if (el) {
+        // Open ancestor accordions too (e.g. projects inside "More projects").
+        let node: HTMLElement | null = el as HTMLElement
+        while (node) {
+          if (node.tagName === "DETAILS") (node as HTMLDetailsElement).open = true
+          node = node.parentElement
+        }
         el.querySelector("details")?.setAttribute("open", "")
-        el.scrollIntoView({ behavior: "smooth", block: "start" })
+        const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches
+        el.scrollIntoView({ behavior: reduced ? "auto" : "smooth", block: "start" })
         return
       }
       window.location.hash = cmd.go
     } else {
       window.open(cmd.go, cmd.go.startsWith("mailto:") ? "_self" : "_blank", "noreferrer")
     }
+  }
+
+  if (!open) {
+    // Visible trigger: touch devices have no ⌘K keyboard shortcut.
+    return (
+      <button type="button" className="palette-trigger" aria-label="Open jump menu" onClick={() => { setQuery(""); setOpen(true) }}>
+        ⌘K
+      </button>
+    )
   }
 
   return (
@@ -70,7 +93,7 @@ export default function CommandPalette() {
           aria-label="Filter destinations"
           onKeyDown={(e) => { if (e.key === "Enter" && results[0]) run(results[0]) }}
         />
-        <div>
+        <div className="palette-results">
           {results.map((c) => (
             <button key={c.label} type="button" onClick={() => run(c)}>{c.label}</button>
           ))}

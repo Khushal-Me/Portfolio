@@ -13,9 +13,14 @@ export default function AmbientCanvas() {
     type Pt = { x: number; y: number; vx: number; vy: number }
     let pts: Pt[] = []
     const size = () => {
-      W = cv.width = window.innerWidth
-      H = cv.height = window.innerHeight
-      const n = Math.min(90, Math.floor(W / 14))
+      const w = window.innerWidth, h = window.innerHeight
+      // iOS Safari fires resize when the URL bar shows/hides (height-only,
+      // small delta): ignore those so the constellation doesn't regenerate
+      // and jump mid-scroll. Real resizes/orientation change the width.
+      if (W && w === W && Math.abs(h - H) < 140) return
+      W = cv.width = w
+      H = cv.height = h
+      const n = Math.min(window.matchMedia("(pointer: coarse)").matches ? 48 : 90, Math.floor(W / 14))
       pts = Array.from({ length: n }, () => ({
         x: Math.random() * W, y: Math.random() * H,
         vx: (Math.random() - 0.5) * 0.25, vy: (Math.random() - 0.5) * 0.25,
@@ -23,6 +28,7 @@ export default function AmbientCanvas() {
     }
     size()
     const draw = () => {
+      if (document.hidden) { if (!reduced) raf = requestAnimationFrame(draw); return }
       ctx.clearRect(0, 0, W, H)
       for (const p of pts) {
         p.x += p.vx; p.y += p.vy

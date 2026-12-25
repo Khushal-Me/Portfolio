@@ -25,11 +25,28 @@ export default function HoverPlate() {
     // Row whose plate is currently shown (null when hidden).
     let activeRow: HTMLElement | null = null
 
+    // Cursor-follow loop runs only while the plate is visible (battery).
+    let tx = 0, ty = 0, px = 0, py = 0, lastX = 0, raf = 0
+    const follow = () => {
+      if (!plate) return
+      px += (tx - px) * 0.11
+      py += (ty - py) * 0.11
+      const rot = Math.max(-9, Math.min(9, (tx - lastX) * 0.35))
+      lastX = tx
+      plate.style.left = `${px}px`
+      plate.style.top = `${py}px`
+      plate.style.transform = `translate(-50%,-58%) rotate(${rot}deg) scale(1)`
+      raf = requestAnimationFrame(follow)
+    }
+    const startFollow = () => { if (!raf) raf = requestAnimationFrame(follow) }
+    const stopFollow = () => { if (raf) { cancelAnimationFrame(raf); raf = 0 } }
+
     const hide = () => {
       activeRow = null
       if (!plate || !cursor) return
       setVisible(false)
       plate.dataset.visible = "0"
+      stopFollow()
       cursor.classList.remove("big")
       cursor.textContent = ""
       document.documentElement.style.setProperty("--page-tint", "#222831")
@@ -44,6 +61,7 @@ export default function HoverPlate() {
       if (src) setImg(src)
       setVisible(true)
       plate.dataset.visible = "1"
+      startFollow()
       cursor.classList.add("big")
       cursor.textContent = "OPEN"
       const tint = row.dataset.tint
@@ -74,25 +92,20 @@ export default function HoverPlate() {
       return () => document.removeEventListener("toggle", onToggle, true)
     }
 
-    let tx = window.innerWidth / 2, ty = window.innerHeight / 2
-    let px = tx, py = ty, lastX = tx, raf = 0
+    tx = px = lastX = window.innerWidth / 2
+    ty = py = window.innerHeight / 2
     const onMove = (e: PointerEvent) => {
       tx = e.clientX; ty = e.clientY
       cursor.style.left = `${tx}px`
       cursor.style.top = `${ty}px`
     }
-    const follow = () => {
-      px += (tx - px) * 0.11
-      py += (ty - py) * 0.11
-      const rot = Math.max(-9, Math.min(9, (tx - lastX) * 0.35))
-      lastX = tx
-      plate.style.left = `${px}px`
-      plate.style.top = `${py}px`
-      plate.style.transform = `translate(-50%,-58%) rotate(${rot}deg) scale(${plate.dataset.visible === "1" ? 1 : 0.9})`
-      raf = requestAnimationFrame(follow)
-    }
-    raf = requestAnimationFrame(follow)
     window.addEventListener("pointermove", onMove, { passive: true })
+
+    // Pointer leaving the window / window losing focus: don't leave the
+    // plate + badge stuck on screen.
+    const onGone = () => { if (activeRow) hide() }
+    document.documentElement.addEventListener("pointerleave", onGone)
+    window.addEventListener("blur", onGone)
 
     // If the page scrolls out from under a stationary pointer, pointerleave
     // may not fire — hide once the active summary is no longer hovered.
@@ -118,7 +131,9 @@ export default function HoverPlate() {
       document.removeEventListener("toggle", onToggle, true)
       window.removeEventListener("pointermove", onMove)
       window.removeEventListener("scroll", onScroll)
-      cancelAnimationFrame(raf)
+      document.documentElement.removeEventListener("pointerleave", onGone)
+      window.removeEventListener("blur", onGone)
+      stopFollow()
       cleanups.forEach((fn) => fn())
     }
   }, [])
