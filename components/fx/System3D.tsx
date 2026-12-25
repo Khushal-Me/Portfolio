@@ -496,17 +496,23 @@ export default function System3D() {
     size()
     const ro = new ResizeObserver(size)
     ro.observe(mountEl)
-    const io = new IntersectionObserver((es) => { visible = es[0].isIntersecting }, { threshold: 0.02 })
+    const io = new IntersectionObserver((es) => {
+      visible = es[0].isIntersecting
+      // Restart the loop when scrolled back into view (it parks off-screen).
+      if (visible && !raf) { lastTs = performance.now(); raf = requestAnimationFrame(frame) }
+    }, { threshold: 0.02 })
     io.observe(mountEl)
 
     /* main loop */
     let elapsed = 0, lastTs = performance.now(), firstFrame = true, raf = 0
     const _v = new THREE.Vector3()
     function frame(now: number) {
+      // Park the loop entirely while off-screen instead of spinning rAF.
+      if (!visible) { raf = 0; return }
       raf = requestAnimationFrame(frame)
       const dt = Math.min((now - lastTs) / 1000, 0.05)
       lastTs = now
-      if (!visible || document.hidden) return
+      if (document.hidden) return
       if (modeRef.current !== currentMode) setMode(modeRef.current)
       if (reduced && !dirty && !firstFrame) return
       dirty = false
@@ -656,7 +662,7 @@ export default function System3D() {
       <div className="system3d-hud system3d-modename" aria-hidden="true">
         mode<br /><b>{MODE_NAMES[mode]}</b>
       </div>
-      <div className="system3d-hud system3d-hint" aria-hidden="true">drag to orbit · click a node</div>
+      <div className="system3d-hud system3d-hint" aria-hidden="true">drag to orbit · tap a node</div>
       {NODES.map((node, i) => (
         <div
           key={node.name}

@@ -26,5 +26,5 @@ export default function ScrambleHeading({ children }: { children: string }) {
     io.observe(el)
     return () => { io.disconnect(); if (timer) clearInterval(timer); el.textContent = children }
   }, [children])
-  return <h2 ref={ref}>{children}</h2>
+  return <h2 ref={ref} aria-label={children}>{children}</h2>
 }

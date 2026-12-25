@@ -14,6 +14,8 @@
 html {
   scroll-behavior: smooth;
   overflow-x: clip;
+  -webkit-text-size-adjust: 100%;
+  -webkit-tap-highlight-color: transparent;
 }
 
 body {
@@ -35,6 +37,9 @@ a:hover {
 .page {
   width: min(100% - 2rem, 52rem);
   margin: 0 auto;
+  /* keep clear of the notch in landscape (viewport-fit=cover) */
+  padding-left: env(safe-area-inset-left);
+  padding-right: env(safe-area-inset-right);
 }
 
 .site-header,
@@ -55,6 +60,7 @@ a:hover {
 
 .site-header nav a {
   text-decoration: none;
+  padding: 0.35rem 0; /* bigger tap target */
 }
 
 .intro {
@@ -63,7 +69,7 @@ a:hover {
 
 .intro h1 {
   margin: 0;
-  font-size: clamp(2rem, 8vw, 3.5rem);
+  font-size: clamp(1.85rem, 7.5vw, 3.5rem);
   line-height: 1.15;
 }
 
@@ -202,6 +208,7 @@ body { background: var(--page-tint); transition: background 0.8s ease; }
 .film-grain { position: fixed; inset: 0; pointer-events: none; z-index: 60; opacity: 0.045;
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence baseFrequency='.9'/%3E%3C/filter%3E%3Crect width='120' height='120' filter='url(%23n)' opacity='.6'/%3E%3C/svg%3E"); }
 
+.living-word { display: inline-block; white-space: nowrap; }
 .living-ch { display: inline-block; transition: transform 0.18s ease-out, color 0.18s; will-change: transform; }
 .intro .tagline { color: var(--muted); font-size: 1.15rem; }
 .intro .tagline em { color: var(--accent); font-style: normal; }
@@ -216,9 +223,10 @@ body { background: var(--page-tint); transition: background 0.8s ease; }
 .magnetic-roll { display: block; overflow: hidden; height: 1.6em; line-height: 1.6em; }
 .magnetic-roll > span { display: block; transition: transform 0.35s cubic-bezier(0.7, 0, 0.2, 1); }
 .magnetic-roll-accent { color: var(--accent); }
-.magnetic-link:hover .magnetic-roll > span, .magnetic-link:focus-visible .magnetic-roll > span { transform: translateY(-1.6em); }
+.magnetic-link:focus-visible .magnetic-roll > span { transform: translateY(-1.6em); }
+@media (hover: hover) { .magnetic-link:hover .magnetic-roll > span { transform: translateY(-1.6em); } }
 .contact-links .magnetic-link { border: 1px solid var(--line); border-radius: 999px; padding: 0.45rem 1.1rem; }
-.contact-links .magnetic-link:hover { border-color: var(--accent); }
+@media (hover: hover) { .contact-links .magnetic-link:hover { border-color: var(--accent); } }
 
 /* name + Toronto clock (left margin) */
 .rail { position: fixed; top: 0; height: 100vh; height: 100dvh; width: 180px; z-index: 5;
@@ -229,7 +237,7 @@ body { background: var(--page-tint); transition: background 0.8s ease; }
 
 /* entries / accordions */
 .entry { border-radius: 0.75rem; padding-left: 0.6rem; padding-right: 0.6rem; transition: background 0.3s ease; }
-.entry:hover { background: rgba(223, 208, 184, 0.04); }
+@media (hover: hover) { .entry:hover { background: rgba(223, 208, 184, 0.04); } }
 .entry summary { list-style: none; }
 .entry summary::-webkit-details-marker { display: none; }
 .entry summary h3::after { content: "▸"; color: var(--accent); float: right; transition: transform 0.4s ease; }
@@ -249,7 +257,7 @@ body { background: var(--page-tint); transition: background 0.8s ease; }
   font-size: 10px; font-weight: 800; letter-spacing: 0.12em; color: #1a1409;
   transition: width 0.25s ease, height 0.25s ease, background 0.25s ease; }
 .cursor-badge.big { width: 74px; height: 74px; background: var(--cream); }
-@media (pointer: coarse) { .hover-plate, .cursor-badge { display: none; } }
+@media (pointer: coarse) { .hover-plate, .cursor-badge, .hand-note { display: none; } }
 
 /* beam diagram */
 .beam { background: rgba(20, 25, 34, 0.65); border: 1px solid var(--line); border-radius: 1rem; padding: 1.1rem 1.2rem; margin: 1rem 0; }
@@ -301,7 +309,7 @@ body { background: var(--page-tint); transition: background 0.8s ease; }
   background: rgba(20,26,32,.72); border: 1px solid var(--line); border-radius: 999px; padding: 5px;
   backdrop-filter: blur(8px); }
 .system3d-modes button { font-family: ui-monospace, "SF Mono", Menlo, monospace; font-size: 11px;
-  letter-spacing: .12em; text-transform: uppercase; padding: 8px 16px; min-height: 36px; border: 0;
+  letter-spacing: .12em; text-transform: uppercase; padding: 8px 16px; min-height: 40px; border: 0;
   border-radius: 999px; background: transparent; color: var(--muted); cursor: pointer;
   transition: color .25s, background .25s; }
 .system3d-modes button:hover { color: #eadfc9; }
@@ -316,7 +324,17 @@ body { background: var(--page-tint); transition: background 0.8s ease; }
   color: var(--cream); font: inherit; font-size: 1.05rem; padding: 1rem 1.1rem; outline: none; }
 .palette-box button { display: block; width: 100%; text-align: left; background: none; border: 0;
   color: var(--cream); font: inherit; padding: 0.8rem 1.1rem; cursor: pointer; }
-.palette-box button:hover, .palette-box button:focus-visible { background: rgba(232, 196, 118, 0.14); outline: none; }
+.palette-box button:focus-visible { background: rgba(232, 196, 118, 0.14); outline: none; }
+@media (hover: hover) { .palette-box button:hover { background: rgba(232, 196, 118, 0.14); } }
+.palette-results { max-height: min(52dvh, 26rem); overflow-y: auto; -webkit-overflow-scrolling: touch; }
+.palette-trigger { position: fixed; z-index: 80; cursor: pointer;
+  right: max(1rem, env(safe-area-inset-right));
+  bottom: calc(1rem + env(safe-area-inset-bottom));
+  min-width: 44px; min-height: 44px; padding: 0.5rem 0.8rem;
+  border-radius: 999px; border: 1px solid var(--line);
+  background: rgba(38, 46, 58, 0.82); backdrop-filter: blur(8px);
+  color: var(--muted); font: inherit; font-size: 0.85rem; }
+.palette-trigger:hover, .palette-trigger:focus-visible { color: var(--cream); border-color: var(--accent); }
 .palette-empty { padding: 0.8rem 1.1rem; color: var(--muted); margin: 0; }
 
 @media (max-width: 640px) {
@@ -331,6 +349,10 @@ body { background: var(--page-tint); transition: background 0.8s ease; }
 }
 @media (prefers-reduced-motion: reduce) {
   .reveal { opacity: 1; transform: none; filter: none; transition: none; }
+  .magnetic-link, .magnetic-roll > span, .living-ch { transition: none; }
+  .magnetic-link:hover .magnetic-roll > span, .magnetic-link:focus-visible .magnetic-roll > span { transform: none; }
   .entry details[open] .project-content, .entry details[open] .experience-content { animation: none; }
   body { transition: none; }
 }
+
+@media (scripting: none) { .reveal { opacity: 1; transform: none; filter: none; } }

@@ -14,7 +14,7 @@ export default function MagneticLink({
       {...(external ? { target: "_blank", rel: "noreferrer" } : {})}
       onPointerMove={(e) => {
         const el = ref.current
-        if (!el || !window.matchMedia("(pointer: fine)").matches) return
+        if (!el || !window.matchMedia("(pointer: fine)").matches || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return
         const r = el.getBoundingClientRect()
         el.style.transform = `translate(${(e.clientX - r.left - r.width / 2) * 0.22}px, ${(e.clientY - r.top - r.height / 2) * 0.32}px)`
       }}
