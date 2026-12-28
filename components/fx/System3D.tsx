@@ -2,27 +2,37 @@
 import { useEffect, useRef, useState } from "react"
 import * as THREE from "three"
 
-/* Faithful port of the approved portfolio-v2 mockup "The System":
-   same camera, hand-placed layouts, palette, fresnel shader, packet/nebula
-   shaders, morph weights tween, HUD, labels-below-nodes and tooltip. */
+/* "The System": hand-placed layouts, palette, fresnel shader, packet/nebula
+   shaders, morph weights tween, HUD, labels-below-nodes and tooltip.
+   Geometry encodes category (Dec 28 audit):
+   - work (Logistics AI, Zintlr AI): solid glowing sphere core + thin orbital ring(s)
+   - projects: sharp faceted glass/wireframe solids, distinct solid per project
+   - research/education (OEIS, Western CS): wireframe-dominant crystal —
+     small solid core inside a full-size faceted wire shell
+   One material family (same fresnel/bands/pulse shader) across all nodes. */
 
-type GeoKind = "core" | "octa" | "icosa" | "dodeca" | "tetra" | "knot" | "torus"
+type GeoKind = "sphere" | "octa" | "icosa" | "dodeca" | "tetra" | "cube"
+type Category = "work" | "project" | "research"
 type NodeDef = {
   name: string; desc: string; target: string
-  geo: GeoKind; r: number; color: number
+  cat: Category; geo: GeoKind; r: number; color: number
   net: [number, number, number]; wave: [number, number, number]; minor?: boolean
 }
 const GOLD = 0xe2a65a, CREAM = 0xeadfc9, SAGE = 0x8fc1a9, TAN = 0xc9b48c
+/* Card background centre tone (see .system3d in globals.css) — fog matches it
+   so distant nodes fade into the card instead of floating at full brightness. */
+const CARD_BG = 0x161c23
+const FOG_DENSITY = 0.040
 const NODES: NodeDef[] = [
-  { name: "Logistics AI", desc: "Enterprise ERP → LLM answers in under 2 seconds · 10+ deployments", target: "experience-logistics", geo: "core", r: 0.60, color: GOLD, net: [0, 0, 0], wave: [0, 0, 0] },
-  { name: "Zintlr AI", desc: "AWS ML services · 10,000+ payloads a day at sub-second p99", target: "experience-zintlr", geo: "octa", r: 0.34, color: SAGE, net: [-3.6, 1.55, -0.7], wave: [-3.6, 0, -2.2] },
-  { name: "CodeArena", desc: "Sandboxed code execution · 100+ concurrent runs, zero escapes", target: "codearena", geo: "knot", r: 0.30, color: CREAM, net: [3.45, 1.95, -0.5], wave: [3.6, 0, -2.2] },
-  { name: "EquityHer", desc: "AI investment mentor · $10,000 risk-free virtual portfolio", target: "equityher", geo: "icosa", r: 0.36, color: GOLD, net: [4.35, -0.75, 0.8], wave: [3.6, 0, 0] },
-  { name: "Simulated Souls", desc: "LLM storytelling with real-time generated artwork", target: "simulated-souls", geo: "dodeca", r: 0.37, color: CREAM, net: [-4.3, -0.95, 0.7], wave: [-3.6, 0, 0] },
-  { name: "MacroMind", desc: "Meal photo → nutrition breakdown, 1400ms cut to 150ms", target: "macro-mind", geo: "torus", r: 0.34, color: SAGE, net: [1.95, -2.32, 1.0], wave: [3.6, 0, 2.2], minor: true },
-  { name: "SupportWise", desc: "AI FAQ matching with seamless human ticket escalation", target: "support-wise", geo: "tetra", r: 0.40, color: TAN, net: [-2.05, -2.38, -0.3], wave: [-3.6, 0, 2.2], minor: true },
-  { name: "OEIS A308656", desc: "A counterexample to Sun's sparse-summand conjectures", target: "publications", geo: "octa", r: 0.32, color: GOLD, net: [-1.75, 2.52, 0.9], wave: [0, 0, -2.2], minor: true },
-  { name: "Western CS", desc: "BSc Computer Science '26 · 3.9 / 4.0 GPA", target: "about", geo: "icosa", r: 0.34, color: TAN, net: [1.85, 2.66, -1.0], wave: [0, 0, 2.2], minor: true },
+  { name: "Logistics AI", desc: "Enterprise ERP → LLM answers in under 2 seconds · 10+ deployments", target: "experience-logistics", cat: "work", geo: "sphere", r: 0.58, color: GOLD, net: [0, 0, 0], wave: [0, 0, 0] },
+  { name: "Zintlr AI", desc: "AWS ML services · 10,000+ payloads a day at sub-second p99", target: "experience-zintlr", cat: "work", geo: "sphere", r: 0.33, color: TAN, net: [-3.6, 1.55, -0.7], wave: [-3.6, 0, -2.2] },
+  { name: "CodeArena", desc: "Sandboxed code execution · 100+ concurrent runs, zero escapes", target: "codearena", cat: "project", geo: "dodeca", r: 0.35, color: CREAM, net: [3.45, 1.95, -0.5], wave: [3.6, 0, -2.2] },
+  { name: "EquityHer", desc: "AI investment mentor · $10,000 risk-free virtual portfolio", target: "equityher", cat: "project", geo: "icosa", r: 0.36, color: GOLD, net: [4.35, -0.75, 0.8], wave: [3.6, 0, 0] },
+  { name: "Simulated Souls", desc: "LLM storytelling with real-time generated artwork", target: "simulated-souls", cat: "project", geo: "octa", r: 0.37, color: CREAM, net: [-4.3, -0.95, 0.7], wave: [-3.6, 0, 0] },
+  { name: "MacroMind", desc: "Meal photo → nutrition breakdown, 1400ms cut to 150ms", target: "macro-mind", cat: "project", geo: "tetra", r: 0.38, color: TAN, net: [1.95, -2.32, 1.0], wave: [3.6, 0, 2.2], minor: true },
+  { name: "SupportWise", desc: "AI FAQ matching with seamless human ticket escalation", target: "support-wise", cat: "project", geo: "cube", r: 0.31, color: GOLD, net: [-2.05, -2.38, -0.3], wave: [-3.6, 0, 2.2], minor: true },
+  { name: "OEIS A308656", desc: "A counterexample to Sun's sparse-summand conjectures", target: "publications", cat: "research", geo: "octa", r: 0.35, color: GOLD, net: [-1.75, 2.52, 0.9], wave: [0, 0, -2.2], minor: true },
+  { name: "Western CS", desc: "BSc Computer Science '26 · 3.9 / 4.0 GPA", target: "about", cat: "research", geo: "icosa", r: 0.36, color: TAN, net: [1.85, 2.66, -1.0], wave: [0, 0, 2.2], minor: true },
 ]
 const EDGES: Array<[number, number]> = [
   [0, 1], [0, 2], [0, 3], [0, 4], [0, 5], [0, 6], [0, 7], [0, 8],
@@ -33,15 +43,20 @@ const MODE_NAMES: Record<Mode, string> = { network: "Network", sphere: "Sphere",
 
 function waveY(x: number, z: number) { return Math.sin(x * 0.85) * 0.55 + Math.cos(z * 1.05) * 0.42 }
 function nodeGeometry(kind: GeoKind, r: number): THREE.BufferGeometry {
+  /* Work cores are smooth spheres; every other solid is flat-shaded
+     (non-indexed + recomputed normals) so the family reads as cut crystal. */
+  if (kind === "sphere") return new THREE.SphereGeometry(r, 28, 20)
+  let geo: THREE.BufferGeometry
   switch (kind) {
-    case "core": return new THREE.IcosahedronGeometry(r, 2)
-    case "octa": return new THREE.OctahedronGeometry(r, 0)
-    case "icosa": return new THREE.IcosahedronGeometry(r, 0)
-    case "dodeca": return new THREE.DodecahedronGeometry(r, 0)
-    case "tetra": return new THREE.TetrahedronGeometry(r, 0)
-    case "knot": return new THREE.TorusKnotGeometry(r * 0.72, r * 0.30, 90, 12)
-    case "torus": return new THREE.TorusGeometry(r * 0.78, r * 0.34, 14, 36)
+    case "octa": geo = new THREE.OctahedronGeometry(r, 0); break
+    case "icosa": geo = new THREE.IcosahedronGeometry(r, 0); break
+    case "dodeca": geo = new THREE.DodecahedronGeometry(r, 0); break
+    case "tetra": geo = new THREE.TetrahedronGeometry(r, 0); break
+    case "cube": geo = new THREE.BoxGeometry(r * 1.45, r * 1.45, r * 1.45); break
   }
+  const flat = geo.index ? geo.toNonIndexed() : geo
+  flat.computeVertexNormals()
+  return flat
 }
 function glowTexture() {
   const c = document.createElement("canvas"); c.width = c.height = 128
@@ -55,19 +70,24 @@ function glowTexture() {
   return new THREE.CanvasTexture(c)
 }
 
+/* Custom ShaderMaterials ignore scene.fog, so depth fog is manual here and in
+   the packet/nebula shaders: FogExp2 factor exp(-(density*depth)^2) toward
+   the card background. Built-in materials (wire/line/sprite/ring) get the
+   same treatment from scene.fog automatically. */
 const NODE_VERT = `
-  varying vec3 vN; varying vec3 vV; varying vec3 vP;
+  varying vec3 vN; varying vec3 vV; varying vec3 vP; varying float vDepth;
   void main(){
     vP = position;
     vec4 mv = modelViewMatrix * vec4(position, 1.0);
+    vDepth = -mv.z;
     vN = normalize(normalMatrix * normal);
     vV = normalize(-mv.xyz);
     gl_Position = projectionMatrix * mv;
   }`
 const NODE_FRAG = `
-  uniform vec3 uColor; uniform vec3 uGlow;
-  uniform float uTime; uniform float uHover; uniform float uPulse;
-  varying vec3 vN; varying vec3 vV; varying vec3 vP;
+  uniform vec3 uColor; uniform vec3 uGlow; uniform vec3 uFogColor;
+  uniform float uTime; uniform float uHover; uniform float uPulse; uniform float uFogDensity;
+  varying vec3 vN; varying vec3 vV; varying vec3 vP; varying float vDepth;
   void main(){
     vec3 N = normalize(vN); vec3 V = normalize(vV);
     float fres = pow(1.0 - abs(dot(N, V)), 2.1);
@@ -77,6 +97,8 @@ const NODE_FRAG = `
     col += uGlow * fres * (.95 + uHover*1.5 + uPulse*.35);
     col += uGlow * bands * .05 * (1.0 + uHover*2.0);
     col += uGlow * uPulse * .10;
+    float fogF = exp(-uFogDensity * uFogDensity * vDepth * vDepth);
+    col = mix(uFogColor, col, fogF);
     gl_FragColor = vec4(col, 1.0);
   }`
 
@@ -87,6 +109,7 @@ export default function System3D() {
   const [mode, setMode] = useState<Mode>("network")
   const modeRef = useRef<Mode>("network")
   const [failed, setFailed] = useState(false)
+  const [hintFaded, setHintFaded] = useState(false)
   const [pCount, setPCount] = useState(3200)
   const setModeBoth = (m: Mode) => { modeRef.current = m; setMode(m) }
 
@@ -114,7 +137,7 @@ export default function System3D() {
     mountEl.insertBefore(canvas, mountEl.firstChild)
 
     const scene = new THREE.Scene()
-    scene.fog = new THREE.FogExp2(0x1d232b, 0.028)
+    scene.fog = new THREE.FogExp2(CARD_BG, FOG_DENSITY)
     const camera = new THREE.PerspectiveCamera(44, 1.8, 0.1, 60)
     camera.position.set(0, 0.4, 10.2)
     const world = new THREE.Group()
@@ -127,6 +150,7 @@ export default function System3D() {
       def: NodeDef; pos: THREE.Vector3; posNet: THREE.Vector3; posWave: THREE.Vector3; posSphere: THREE.Vector3
       phase: number; spin: number; scaleCur: number; hoverCur: number
       group: THREE.Group; mesh: THREE.Mesh; wire: THREE.Mesh; glow: THREE.Sprite
+      ring: THREE.Mesh | null; wireBase: number
       uniforms: Record<string, THREE.IUniform>
     }
     const nodes: RT[] = NODES.map((def, i) => {
@@ -144,14 +168,31 @@ export default function System3D() {
       const uniforms: Record<string, THREE.IUniform> = {
         uColor: { value: col },
         uGlow: { value: col.clone().lerp(new THREE.Color(0xffffff), 0.18) },
+        uFogColor: { value: new THREE.Color(CARD_BG) },
+        uFogDensity: { value: FOG_DENSITY },
         uTime: { value: 0 }, uHover: { value: 0 }, uPulse: { value: 0 },
       }
       const mesh = new THREE.Mesh(nodeGeometry(def.geo, def.r),
         new THREE.ShaderMaterial({ vertexShader: NODE_VERT, fragmentShader: NODE_FRAG, uniforms }))
-      const wire = new THREE.Mesh(nodeGeometry(def.geo, def.r * 1.14),
-        new THREE.MeshBasicMaterial({ color: def.color, wireframe: true, transparent: true, opacity: 0.15, depthWrite: false }))
+      /* Research nodes: small solid core inside a full-size wire shell.
+         Work cores: faint faceted shell around the sphere (core keeps its
+         orbital rings below; Zintlr gets its own thin ring). */
+      if (def.cat === "research") mesh.scale.setScalar(0.62)
+      const wireBase = def.cat === "research" ? 0.42 : def.cat === "work" ? 0.10 : 0.16
+      const wireGeo = def.cat === "work"
+        ? new THREE.IcosahedronGeometry(def.r * 1.22, 1)
+        : nodeGeometry(def.geo, def.r * 1.14)
+      const wire = new THREE.Mesh(wireGeo,
+        new THREE.MeshBasicMaterial({ color: def.color, wireframe: true, transparent: true, opacity: wireBase, depthWrite: false }))
+      let ring: THREE.Mesh | null = null
+      if (def.cat === "work" && i > 0) {
+        ring = new THREE.Mesh(
+          new THREE.TorusGeometry(def.r * 1.85, 0.008, 6, 90),
+          new THREE.MeshBasicMaterial({ color: def.color, transparent: true, opacity: 0.55, blending: THREE.AdditiveBlending, depthWrite: false }))
+        ring.rotation.set(1.25, 0.4, 0.2)
+      }
       const glow = new THREE.Sprite(new THREE.SpriteMaterial({
-        map: glowTex, color: def.color, transparent: true,
+        map: glowTex, color: def.color, transparent: true, fog: true,
         opacity: i === 0 ? 0.55 : 0.34, blending: THREE.AdditiveBlending, depthWrite: false,
       }))
       const gs = i === 0 ? 3.4 : 1.7
@@ -161,16 +202,19 @@ export default function System3D() {
         new THREE.MeshBasicMaterial({ transparent: true, opacity: 0, depthWrite: false, colorWrite: false }))
       hit.userData.nodeIndex = i
       const group = new THREE.Group()
-      group.add(glow); group.add(mesh); group.add(wire); group.add(hit)
+      group.add(glow); group.add(mesh); group.add(wire)
+      if (ring) group.add(ring)
+      group.add(hit)
       group.position.copy(posNet)
       world.add(group)
       return {
         def, pos: posNet.clone(), posNet, posWave, posSphere,
         phase: Math.random() * Math.PI * 2, spin: 0.25 + Math.random() * 0.5,
-        scaleCur: 1, hoverCur: 0, group, mesh, wire, glow, uniforms,
+        scaleCur: 1, hoverCur: 0, group, mesh, wire, glow, ring, wireBase, uniforms,
       }
     })
-    const hitMeshes = nodes.map((n) => n.group.children[3] as THREE.Mesh)
+    const hitMeshes = nodes.map((n) =>
+      n.group.children.find((c) => c.userData.nodeIndex !== undefined) as THREE.Mesh)
 
     /* orbital rings around the core + two wide orbit paths */
     const coreRings = new THREE.Group()
@@ -203,7 +247,7 @@ export default function System3D() {
       const coreEdge = e[0] === 0
       const mat = new THREE.LineBasicMaterial({
         color: coreEdge ? GOLD : CREAM, transparent: true,
-        opacity: coreEdge ? 0.30 : 0.17, blending: THREE.AdditiveBlending, depthWrite: false,
+        opacity: coreEdge ? 0.20 : 0.11, blending: THREE.AdditiveBlending, depthWrite: false,
       })
       const line = new THREE.Line(geo, mat)
       line.frustumCulled = false
@@ -248,6 +292,8 @@ export default function System3D() {
     const pktSize = new Float32Array(PACKETS)
     const pktT = new Float32Array(PACKETS)
     const pktCol = new Float32Array(PACKETS * 3)
+    const pktEdgeA = new Float32Array(PACKETS)
+    const pktEdgeB = new Float32Array(PACKETS)
     const packets: Array<{ edge: number; off: number; speed: number; jx: number; jy: number; jz: number }> = []
     {
       const weights = edgeObjs.map((e) => (e.a === 0 ? 1.6 : 0.8))
@@ -262,7 +308,9 @@ export default function System3D() {
           speed: (0.10 + Math.random() * 0.20) * (rev ? -1 : 1),
           jx: (Math.random() - 0.5) * 0.07, jy: (Math.random() - 0.5) * 0.07, jz: (Math.random() - 0.5) * 0.07,
         })
-        pktSize[i] = 1.1 + Math.random() * 1.7
+        pktSize[i] = (1.1 + Math.random() * 1.7) * 0.75 /* audit: ~25% smaller, desktop + mobile */
+        pktEdgeA[i] = edgeObjs[ei].a
+        pktEdgeB[i] = edgeObjs[ei].b
         const c = Math.random() < 0.55 ? cGold : Math.random() < 0.7 ? cCream : cSage
         pktCol[i * 3] = c.r; pktCol[i * 3 + 1] = c.g; pktCol[i * 3 + 2] = c.b
       }
@@ -271,18 +319,32 @@ export default function System3D() {
     pktGeo.setAttribute("aSize", new THREE.BufferAttribute(pktSize, 1))
     pktGeo.setAttribute("aT", new THREE.BufferAttribute(pktT, 1))
     pktGeo.setAttribute("aColor", new THREE.BufferAttribute(pktCol, 3))
-    const pktUniforms: Record<string, THREE.IUniform> = { uPR: { value: renderer.getPixelRatio() }, uBoost: { value: 1 } }
+    pktGeo.setAttribute("aEdgeA", new THREE.BufferAttribute(pktEdgeA, 1))
+    pktGeo.setAttribute("aEdgeB", new THREE.BufferAttribute(pktEdgeB, 1))
+    const pktUniforms: Record<string, THREE.IUniform> = {
+      uPR: { value: renderer.getPixelRatio() }, uBoost: { value: 1 },
+      uActiveNode: { value: -1 }, uFogDensity: { value: FOG_DENSITY },
+    }
     const pktPoints = new THREE.Points(pktGeo, new THREE.ShaderMaterial({
       uniforms: pktUniforms, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
       vertexShader: `
         attribute float aSize; attribute float aT; attribute vec3 aColor;
+        attribute float aEdgeA; attribute float aEdgeB;
         uniform float uPR; uniform float uBoost;
+        uniform float uActiveNode; uniform float uFogDensity;
         varying vec3 vC; varying float vA;
         void main(){
           vC = aColor;
-          vA = sin(3.14159 * clamp(aT, 0.0, 1.0));
           vec4 mv = modelViewMatrix * vec4(position, 1.0);
-          gl_PointSize = aSize * uBoost * uPR * (38.0 / max(-mv.z, 1.0));
+          float depth = -mv.z;
+          /* manual FogExp2 for additive points: scale alpha, don't add grey */
+          float fogF = exp(-uFogDensity * uFogDensity * depth * depth);
+          float act = 0.72; /* non-active edges de-noised */
+          if (uActiveNode > -0.5) {
+            act = (abs(aEdgeA - uActiveNode) < 0.5 || abs(aEdgeB - uActiveNode) < 0.5) ? 1.15 : 0.30;
+          }
+          vA = sin(3.14159 * clamp(aT, 0.0, 1.0)) * fogF * act;
+          gl_PointSize = aSize * uBoost * uPR * (38.0 / max(depth, 1.0));
           gl_Position = projectionMatrix * mv;
         }`,
       fragmentShader: `
@@ -290,7 +352,7 @@ export default function System3D() {
         void main(){
           float d = length(gl_PointCoord - .5);
           float a = smoothstep(.5, .05, d) * vA;
-          gl_FragColor = vec4(vC, a * .95);
+          gl_FragColor = vec4(vC, a * .85);
         }`,
     }))
     pktPoints.frustumCulled = false
@@ -368,7 +430,7 @@ export default function System3D() {
           vec2 d = mv.xy - uMouse;
           float dist = length(d);
           if(dist > .001) mv.xy += (d/dist) * smoothstep(2.3, 0.0, dist) * .38;
-          vA = .25 + .75 * smoothstep(19.0, 8.5, -mv.z);
+          vA = .10 + .90 * smoothstep(19.0, 8.5, -mv.z);
           gl_PointSize = aSize * uPR * (25.0 / max(-mv.z, 1.0));
           gl_Position = projectionMatrix * mv;
         }`,
@@ -401,7 +463,7 @@ export default function System3D() {
     /* interaction: orbit with inertia, parallax, raycast hover + click-to-open */
     let yaw = -0.35, pitch = 0.14, velYaw = 0, velPitch = 0
     let dragging = false, dragMoved = 0, lastPX = 0, lastPY = 0
-    let hovered = -1, parX = 0, parY = 0, parTX = 0, parTY = 0
+    let hovered = -1, selected = -1, parX = 0, parY = 0, parTX = 0, parTY = 0
     const raycaster = new THREE.Raycaster()
     const ndc = new THREE.Vector2()
     function pick(clientX: number, clientY: number) {
@@ -412,12 +474,13 @@ export default function System3D() {
       const hits = raycaster.intersectObjects(hitMeshes, false)
       return hits.length ? (hits[0].object.userData.nodeIndex as number) : -1
     }
-    function showTip(i: number, clientX: number, clientY: number) {
+    function showTip(i: number, clientX: number, clientY: number, tapAgain = false) {
       const tip = tipRef.current
       if (!tip) return
       const r = mountEl.getBoundingClientRect()
       const b = tip.querySelector("b"); if (b) b.textContent = NODES[i].name
       const span = tip.querySelector("span"); if (span) span.textContent = NODES[i].desc
+      const em = tip.querySelector("em"); if (em) em.textContent = tapAgain ? "Tap again to open ↓" : "Click to open ↓"
       tip.style.left = `${Math.max(96, Math.min(r.width - 96, clientX - r.left))}px`
       tip.style.top = `${clientY - r.top}px`
       tip.classList.add("show")
@@ -448,6 +511,7 @@ export default function System3D() {
         const dx = e.clientX - lastPX, dy = e.clientY - lastPY
         lastPX = e.clientX; lastPY = e.clientY
         dragMoved += Math.abs(dx) + Math.abs(dy)
+        if (dragMoved > 24) setHintFaded(true)
         yaw += dx * 0.0052
         pitch = Math.max(-0.68, Math.min(0.68, pitch + dy * 0.0038))
         velYaw = dx * 0.0052 * 60
@@ -465,7 +529,18 @@ export default function System3D() {
       dragging = false
       if (dragMoved < 7) {
         const i = pick(e.clientX, e.clientY)
-        if (i >= 0) { hideTip(); activate(i) }
+        if (fine) {
+          /* desktop: hover already highlighted it, click opens */
+          if (i >= 0) { hideTip(); activate(i) }
+        } else if (i >= 0 && i === selected) {
+          /* touch: second tap on the highlighted node opens it */
+          selected = -1; hideTip(); activate(i)
+        } else if (i >= 0) {
+          /* touch: first tap highlights node + its edges, shows tooltip */
+          selected = i; showTip(i, e.clientX, e.clientY, true)
+        } else {
+          selected = -1; hideTip()
+        }
         velYaw = 0; velPitch = 0
       }
       dirty = true
@@ -551,6 +626,7 @@ export default function System3D() {
       world.rotation.z = parX * 0.018
 
       const pulse = reduced ? 0.4 : 0.5 + 0.5 * Math.sin(t * 2.1 + prog * 6.0)
+      const active = hovered >= 0 ? hovered : selected
       nodes.forEach((n, i) => {
         n.pos.set(
           n.posNet.x * weights.network + n.posSphere.x * weights.sphere + n.posWave.x * weights.wave,
@@ -561,19 +637,20 @@ export default function System3D() {
           n.pos.y += Math.sin(t * 1.35 + n.pos.x * 1.05 + n.pos.z * 0.8) * 0.20 * weights.wave
         }
         n.group.position.copy(n.pos)
-        const target = hovered === i ? (i === 0 ? 1.16 : 1.34) : 1
+        const target = active === i ? (i === 0 ? 1.16 : 1.34) : 1
         n.scaleCur += (target - n.scaleCur) * 0.14
         n.group.scale.setScalar(n.scaleCur)
-        n.hoverCur += ((hovered === i ? 1 : 0) - n.hoverCur) * 0.14
+        n.hoverCur += ((active === i ? 1 : 0) - n.hoverCur) * 0.14
         n.uniforms.uTime.value = t
         n.uniforms.uHover.value = n.hoverCur
         n.uniforms.uPulse.value = i === 0 ? pulse : pulse * 0.35
-        ;(n.wire.material as THREE.MeshBasicMaterial).opacity = 0.15 + n.hoverCur * 0.30
+        ;(n.wire.material as THREE.MeshBasicMaterial).opacity = n.wireBase + n.hoverCur * 0.30
         if (!reduced) {
           n.mesh.rotation.y += dt * n.spin
           n.mesh.rotation.x += dt * n.spin * 0.37
           n.wire.rotation.y -= dt * n.spin * 0.55
           n.wire.rotation.z += dt * n.spin * 0.22
+          if (n.ring) { n.ring.rotation.z += dt * 0.35; n.ring.rotation.x += dt * 0.18 }
         }
         const gs = (i === 0 ? 3.4 : 1.7) * (1 + n.hoverCur * 0.45) *
           (i === 0 && !reduced ? 1 + pulse * 0.10 : 1)
@@ -593,11 +670,12 @@ export default function System3D() {
       updateEdges()
       edgeObjs.forEach((edge) => {
         let target = edge.base
-        if (hovered >= 0) target = edge.a === hovered || edge.b === hovered ? 0.9 : 0.06
+        if (active >= 0) target = edge.a === active || edge.b === active ? 0.95 : 0.04
         edge.mat.opacity += (target - edge.mat.opacity) * 0.12
       })
       updatePackets(t)
-      pktUniforms.uBoost.value = hovered >= 0 ? 1.35 : 1
+      pktUniforms.uBoost.value = active >= 0 ? 1.25 : 1
+      pktUniforms.uActiveNode.value = active
 
       renderer.render(scene, camera)
       firstFrame = false
@@ -613,12 +691,18 @@ export default function System3D() {
         if (_v.z > 1 || _v.x < -1.05 || _v.x > 1.05 || _v.y < -1.05 || _v.y > 1.05) {
           label.style.opacity = "0"; return
         }
-        const x = (_v.x * 0.5 + 0.5) * w
+        /* safe-zone clamp: label centre kept 16px + half label width inside
+           the card so long names never clip the edge on narrow viewports */
+        const half = label.offsetWidth / 2
+        const rawX = (_v.x * 0.5 + 0.5) * w
+        const x = half * 2 >= w - 32 ? w / 2 : Math.max(16 + half, Math.min(w - 16 - half, rawX))
         const y = (-_v.y * 0.5 + 0.5) * h + (i === 0 ? 62 : 34) * n.scaleCur
-        const fade = Math.max(0.22, Math.min(1, 1.55 - dist / 13))
+        /* depth fade: back labels ~0.28, front labels 1 (smooth by distance) */
+        const depthT = Math.max(0, Math.min(1, (15 - dist) / 8.5))
+        const fade = 0.28 + 0.72 * depthT
         label.style.transform = `translate(${x.toFixed(1)}px,${y.toFixed(1)}px) translateX(-50%)`
-        label.style.opacity = (hovered === i ? 1 : fade).toFixed(2)
-        label.classList.toggle("hot", hovered === i)
+        label.style.opacity = (active === i ? 1 : fade).toFixed(2)
+        label.classList.toggle("hot", active === i)
       })
     }
     raf = requestAnimationFrame(frame)
@@ -662,7 +746,7 @@ export default function System3D() {
       <div className="system3d-hud system3d-modename" aria-hidden="true">
         mode<br /><b>{MODE_NAMES[mode]}</b>
       </div>
-      <div className="system3d-hud system3d-hint" aria-hidden="true">drag to orbit · tap a node</div>
+      {/* hint lives in the bottom bar with the mode pill (below) */}
       {NODES.map((node, i) => (
         <div
           key={node.name}
@@ -676,12 +760,17 @@ export default function System3D() {
       <div ref={tipRef} className="system3d-tip" aria-hidden="true">
         <b /><span /><em>Click to open ↓</em>
       </div>
-      <div className="system3d-modes" role="group" aria-label="Layout mode">
-        {(["network", "sphere", "wave"] as Mode[]).map((m) => (
-          <button key={m} type="button" className={mode === m ? "on" : ""} onClick={() => setModeBoth(m)} aria-pressed={mode === m}>
-            {MODE_NAMES[m]}
-          </button>
-        ))}
+      <div className="system3d-bottombar">
+        <div className={`system3d-hud system3d-hint${hintFaded ? " faded" : ""}`} aria-hidden="true">
+          drag to orbit · tap a node
+        </div>
+        <div className="system3d-modes" role="group" aria-label="Layout mode">
+          {(["network", "sphere", "wave"] as Mode[]).map((m) => (
+            <button key={m} type="button" className={mode === m ? "on" : ""} onClick={() => setModeBoth(m)} aria-pressed={mode === m}>
+              {MODE_NAMES[m]}
+            </button>
+          ))}
+        </div>
       </div>
     </div>
   )

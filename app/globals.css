@@ -270,25 +270,32 @@ body { background: var(--page-tint); transition: background 0.8s ease; }
   margin-left: calc((100% - var(--system-w)) / 2); }
 .system3d { position: relative; height: 600px; border: 1px solid var(--line); border-radius: 18px;
   overflow: hidden; touch-action: pan-y;
-  background: radial-gradient(760px 460px at 50% 46%, rgba(226,166,90,.075), transparent 68%),
-    radial-gradient(560px 380px at 82% 18%, rgba(143,193,169,.06), transparent 70%), rgba(20,26,32,.55);
+  /* crisper, darker card: small warm centre glow, near-black edges.
+     Centre tone ~#161c23 is what the scene fog matches (CARD_BG). */
+  background: radial-gradient(620px 400px at 50% 44%, rgba(226,166,90,.05), transparent 62%),
+    radial-gradient(ellipse at center, #1a212a 0%, #12171e 58%, #0b0f14 100%);
   box-shadow: 0 34px 80px rgba(0,0,0,.38), inset 0 1px 0 rgba(234,223,201,.07); }
 .system3d-canvas { position: absolute; inset: 0; display: block; width: 100%; height: 100%;
   touch-action: pan-y; cursor: grab; }
 .system3d-canvas:active { cursor: grabbing; }
 .system3d-canvas.node-hover { cursor: pointer; }
 .system3d-vignette { position: absolute; inset: 0; pointer-events: none; z-index: 3;
-  background: radial-gradient(ellipse at center, transparent 52%, rgba(13,17,22,.5) 100%); }
+  background: radial-gradient(ellipse at center, transparent 46%, rgba(5,8,11,.72) 100%); }
 .system3d-hud { position: absolute; z-index: 5; font-family: ui-monospace, "SF Mono", Menlo, monospace;
   font-size: 10.5px; letter-spacing: .14em; color: var(--muted); text-transform: uppercase;
   pointer-events: none; line-height: 1.9; }
 .system3d-hud b { color: #e2a65a; font-weight: 500; }
 .system3d-stats { top: 16px; left: 20px; }
-.system3d-hint { bottom: 16px; left: 20px; }
+.system3d-bottombar { position: absolute; z-index: 6; left: 16px; right: 16px; bottom: 14px;
+  display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; pointer-events: none; }
+.system3d-hint { position: static; transition: opacity .8s ease; padding-bottom: 10px; }
+.system3d-hint.faded { opacity: 0; }
 .system3d-modename { top: 16px; right: 20px; text-align: right; }
 .system3d-label { position: absolute; left: 0; top: 0; pointer-events: none; z-index: 4;
   font-family: ui-monospace, "SF Mono", Menlo, monospace; font-size: 10.5px; letter-spacing: .16em;
-  text-transform: uppercase; color: #c9bfa9; text-shadow: 0 2px 10px rgba(0,0,0,.85);
+  text-transform: uppercase; color: #c9bfa9; padding: 2px 7px; border-radius: 999px;
+  background: radial-gradient(ellipse at center, rgba(5,8,11,.55), rgba(5,8,11,0) 78%);
+  text-shadow: 0 2px 10px rgba(0,0,0,.9), 0 0 4px rgba(0,0,0,.9);
   will-change: transform, opacity; white-space: nowrap; }
 .system3d-label.core { color: #e2a65a; font-size: 11.5px; }
 .system3d-label.hot { color: #fff; }
@@ -305,7 +312,7 @@ body { background: var(--page-tint); transition: background 0.8s ease; }
 .system3d-loading { height: 600px; display: grid; place-items: center; color: var(--muted);
   border: 1px solid var(--line); border-radius: 18px; }
 .system3d-fallback { border: 1px solid var(--line); border-radius: 1rem; padding: 1.2rem; }
-.system3d-modes { position: absolute; z-index: 6; bottom: 16px; right: 16px; display: flex; gap: 6px;
+.system3d-modes { display: flex; gap: 6px; pointer-events: auto; flex: none;
   background: rgba(20,26,32,.72); border: 1px solid var(--line); border-radius: 999px; padding: 5px;
   backdrop-filter: blur(8px); }
 .system3d-modes button { font-family: ui-monospace, "SF Mono", Menlo, monospace; font-size: 11px;
@@ -341,15 +348,15 @@ body { background: var(--page-tint); transition: background 0.8s ease; }
   .system3d-section { --system-w: calc(100vw - 24px); }
   .system3d, .system3d-loading { height: 540px; }
   .system3d-stats { display: none; }
-  .system3d-hint { bottom: 64px; left: 16px; max-width: 60%; }
+  .system3d-bottombar { left: 12px; right: 12px; bottom: 12px; }
+  .system3d-hint { max-width: 42%; line-height: 1.7; padding-bottom: 6px; }
   .system3d-label.minor { display: none; }
-  .system3d-modes { right: 12px; bottom: 12px; }
   .system3d-modes button { padding: 8px 12px; }
   .hover-plate { display: none; }
 }
 @media (prefers-reduced-motion: reduce) {
   .reveal { opacity: 1; transform: none; filter: none; transition: none; }
-  .magnetic-link, .magnetic-roll > span, .living-ch { transition: none; }
+  .magnetic-link, .magnetic-roll > span, .living-ch, .system3d-hint { transition: none; }
   .magnetic-link:hover .magnetic-roll > span, .magnetic-link:focus-visible .magnetic-roll > span { transform: none; }
   .entry details[open] .project-content, .entry details[open] .experience-content { animation: none; }
   body { transition: none; }
