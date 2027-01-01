@@ -41,6 +41,54 @@ const EDGES: Array<[number, number]> = [
 type Mode = "network" | "sphere" | "wave"
 const MODE_NAMES: Record<Mode, string> = { network: "Network", sphere: "Sphere", wave: "Wave" }
 
+/* "Route the Query" game graph. The display graph is a star around the core
+   (every satellite is 1 hop away), so the game routes over a satellite ring
+   plus chords, and the core only accepts entry through two gateway nodes
+   that rotate per level. Game-only ring edges are drawn only in Play mode;
+   non-route display edges dim out, so every valid hop is a visible edge.
+   BFS pars: L1 starts 3-4, L2 starts 3, L3 starts 3-4. */
+const GAME_RING: Array<[number, number]> = [
+  [1, 7], [7, 4], [4, 6], [6, 5], [5, 3], [3, 2], [2, 8], [8, 1],
+]
+const GAME_CHORDS: Array<[number, number]> = [[3, 4], [5, 6], [7, 8]]
+const GAME_ONLY_EDGES: Array<[number, number]> = GAME_RING.filter(
+  ([a, b]) => !EDGES.some(([x, y]) => (x === a && y === b) || (x === b && y === a)))
+type GameLevel = { mode: Mode; gateways: [number, number]; satEdges: Array<[number, number]> }
+const GAME_LEVELS: GameLevel[] = [
+  { mode: "network", gateways: [1, 8], satEdges: [...GAME_RING, ...GAME_CHORDS] },
+  { mode: "sphere", gateways: [2, 4], satEdges: [...GAME_RING] },
+  { mode: "wave", gateways: [6, 7], satEdges: GAME_RING.filter(([a, b]) => !(a === 4 && b === 6) && !(a === 3 && b === 2)) },
+]
+function gameAdjacency(level: GameLevel): number[][] {
+  const adj: number[][] = NODES.map(() => [])
+  const link = (a: number, b: number) => { adj[a].push(b); adj[b].push(a) }
+  level.satEdges.forEach(([a, b]) => link(a, b))
+  level.gateways.forEach((g) => link(0, g))
+  return adj
+}
+function gameDistances(adj: number[][]): number[] {
+  const dist = NODES.map(() => Infinity)
+  dist[0] = 0
+  const queue = [0]
+  while (queue.length) {
+    const x = queue.shift()!
+    adj[x].forEach((y) => { if (dist[y] === Infinity) { dist[y] = dist[x] + 1; queue.push(y) } })
+  }
+  return dist
+}
+function formatQueryTime(sec: number) {
+  if (sec >= 3600) return `${Math.floor(sec / 3600)}h ${String(Math.floor((sec % 3600) / 60)).padStart(2, "0")}m`
+  if (sec >= 60) return `${Math.floor(sec / 60)}m ${String(Math.floor(sec % 60)).padStart(2, "0")}s`
+  return `${sec.toFixed(1)}s`
+}
+type GamePhase = "playing" | "transition" | "finished"
+type RoundResult = { start: number; hops: number; par: number; seconds: number; score: number }
+type GameHud = {
+  phase: GamePhase; round: number; current: number; start: number
+  hops: number; par: number; mistakes: number; total: number; elapsed: number
+  valid: number[]; message: string; results: RoundResult[]; best: number
+}
+
 function waveY(x: number, z: number) { return Math.sin(x * 0.85) * 0.55 + Math.cos(z * 1.05) * 0.42 }
 function nodeGeometry(kind: GeoKind, r: number): THREE.BufferGeometry {
   /* Work cores are smooth spheres; every other solid is flat-shaded
@@ -111,6 +159,10 @@ export default function System3D() {
   const [failed, setFailed] = useState(false)
   const [hintFaded, setHintFaded] = useState(false)
   const [pCount, setPCount] = useState(3200)
+  const [gameHud, setGameHud] = useState<GameHud | null>(null)
+  const gameApiRef = useRef<{ start: () => void; exit: () => void; hop: (i: number) => void } | null>(null)
+  const gameTimerRef = useRef<HTMLSpanElement>(null)
+  const gameQueryRef = useRef<HTMLSpanElement>(null)
   const setModeBoth = (m: Mode) => { modeRef.current = m; setMode(m) }
 
   useEffect(() => {
@@ -241,7 +293,8 @@ export default function System3D() {
 
     /* edges: quadratic beziers rebuilt every frame, alternating perpendicular bend */
     const SEG = 42
-    const edgeObjs = EDGES.map((e, i) => {
+    const edgeObjs = [...EDGES, ...GAME_ONLY_EDGES].map((e, i) => {
+      const gameOnly = i >= EDGES.length
       const geo = new THREE.BufferGeometry()
       geo.setAttribute("position", new THREE.BufferAttribute(new Float32Array((SEG + 1) * 3), 3))
       const coreEdge = e[0] === 0
@@ -252,7 +305,9 @@ export default function System3D() {
       const line = new THREE.Line(geo, mat)
       line.frustumCulled = false
       world.add(line)
-      return { a: e[0], b: e[1], geo, mat, base: mat.opacity, bend: (i % 2 ? 1 : -1) * (coreEdge ? 0.34 : 0.55), ctrl: new THREE.Vector3() }
+      if (gameOnly) mat.opacity = 0
+      return { a: e[0], b: e[1], geo, mat, base: gameOnly ? 0 : mat.opacity, gameOnly,
+        bend: (i % 2 ? 1 : -1) * (coreEdge ? 0.34 : 0.55), ctrl: new THREE.Vector3() }
     })
     const _dir = new THREE.Vector3(), _perp = new THREE.Vector3(), _pt = new THREE.Vector3()
     function edgeCtrl(edge: (typeof edgeObjs)[number]) {
@@ -294,6 +349,7 @@ export default function System3D() {
     const pktCol = new Float32Array(PACKETS * 3)
     const pktEdgeA = new Float32Array(PACKETS)
     const pktEdgeB = new Float32Array(PACKETS)
+    const pktMul = new Float32Array(PACKETS)
     const packets: Array<{ edge: number; off: number; speed: number; jx: number; jy: number; jz: number }> = []
     {
       const weights = edgeObjs.map((e) => (e.a === 0 ? 1.6 : 0.8))
@@ -311,6 +367,7 @@ export default function System3D() {
         pktSize[i] = (1.1 + Math.random() * 1.7) * 0.75 /* audit: ~25% smaller, desktop + mobile */
         pktEdgeA[i] = edgeObjs[ei].a
         pktEdgeB[i] = edgeObjs[ei].b
+        pktMul[i] = edgeObjs[ei].gameOnly ? 0 : 1
         const c = Math.random() < 0.55 ? cGold : Math.random() < 0.7 ? cCream : cSage
         pktCol[i * 3] = c.r; pktCol[i * 3 + 1] = c.g; pktCol[i * 3 + 2] = c.b
       }
@@ -321,6 +378,7 @@ export default function System3D() {
     pktGeo.setAttribute("aColor", new THREE.BufferAttribute(pktCol, 3))
     pktGeo.setAttribute("aEdgeA", new THREE.BufferAttribute(pktEdgeA, 1))
     pktGeo.setAttribute("aEdgeB", new THREE.BufferAttribute(pktEdgeB, 1))
+    pktGeo.setAttribute("aMul", new THREE.BufferAttribute(pktMul, 1))
     const pktUniforms: Record<string, THREE.IUniform> = {
       uPR: { value: renderer.getPixelRatio() }, uBoost: { value: 1 },
       uActiveNode: { value: -1 }, uFogDensity: { value: FOG_DENSITY },
@@ -329,7 +387,7 @@ export default function System3D() {
       uniforms: pktUniforms, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
       vertexShader: `
         attribute float aSize; attribute float aT; attribute vec3 aColor;
-        attribute float aEdgeA; attribute float aEdgeB;
+        attribute float aEdgeA; attribute float aEdgeB; attribute float aMul;
         uniform float uPR; uniform float uBoost;
         uniform float uActiveNode; uniform float uFogDensity;
         varying vec3 vC; varying float vA;
@@ -343,7 +401,7 @@ export default function System3D() {
           if (uActiveNode > -0.5) {
             act = (abs(aEdgeA - uActiveNode) < 0.5 || abs(aEdgeB - uActiveNode) < 0.5) ? 1.15 : 0.30;
           }
-          vA = sin(3.14159 * clamp(aT, 0.0, 1.0)) * fogF * act;
+          vA = sin(3.14159 * clamp(aT, 0.0, 1.0)) * fogF * act * aMul;
           gl_PointSize = aSize * uBoost * uPR * (38.0 / max(depth, 1.0));
           gl_Position = projectionMatrix * mv;
         }`,
@@ -460,10 +518,164 @@ export default function System3D() {
       tween = { from: { ...weights }, to, start: performance.now(), dur: 1750 }
     }
 
+
+    let hovered = -1, selected = -1
+    /* ---- Route the Query: game state + logic (reuses the scene/rAF) ---- */
+    const token = new THREE.Group()
+    {
+      const tGlow = new THREE.Sprite(new THREE.SpriteMaterial({
+        map: glowTex, color: GOLD, transparent: true, opacity: 0.95,
+        blending: THREE.AdditiveBlending, depthWrite: false,
+      }))
+      tGlow.scale.set(1.15, 1.15, 1)
+      const tCore = new THREE.Mesh(
+        new THREE.SphereGeometry(0.095, 18, 14),
+        new THREE.MeshBasicMaterial({ color: 0xfff3d6 }))
+      token.add(tGlow); token.add(tCore)
+      token.visible = false
+      world.add(token)
+    }
+    type GameState = {
+      phase: GamePhase; round: number; current: number; start: number
+      par: number; hops: number; mistakes: number; elapsed: number
+      total: number; results: RoundResult[]; prevMode: Mode
+      transitionLeft: number; message: string; best: number
+      hopAnim: { from: number; to: number; t: number; dur: number } | null
+      shakeNode: number; shakeUntil: number
+    }
+    let game: GameState | null = null
+    let mounted = true
+    const levelOf = () => GAME_LEVELS[game!.round]
+    const adjOf = () => gameAdjacency(levelOf())
+    function edgeInLevel(edge: (typeof edgeObjs)[number]) {
+      if (!game) return !edge.gameOnly
+      const lvl = levelOf()
+      if (edge.a === 0) return lvl.gateways.includes(edge.b)
+      return lvl.satEdges.some(([a, b]) =>
+        (a === edge.a && b === edge.b) || (a === edge.b && b === edge.a))
+    }
+    function refreshPacketAlpha() {
+      for (let i = 0; i < PACKETS; i++) {
+        const edge = edgeObjs[packets[i].edge]
+        pktMul[i] = !game ? (edge.gameOnly ? 0 : 1) : edgeInLevel(edge) ? 1 : 0.05
+      }
+      pktGeo.attributes.aMul.needsUpdate = true
+    }
+    function syncHud() {
+      if (!mounted) return
+      if (!game) { setGameHud(null); return }
+      setGameHud({
+        phase: game.phase, round: game.round, current: game.current, start: game.start,
+        hops: game.hops, par: game.par, mistakes: game.mistakes, total: game.total, elapsed: game.elapsed,
+        valid: game.phase === "playing" && !game.hopAnim ? adjOf()[game.current] : [],
+        message: game.message, results: [...game.results], best: game.best,
+      })
+    }
+    function beginRound(round: number, banner?: string) {
+      const lvl = GAME_LEVELS[round]
+      const adj = gameAdjacency(lvl)
+      const dist = gameDistances(adj)
+      const starts = NODES.map((_, i) => i).filter((i) => dist[i] >= 3)
+      let start = starts[Math.floor(Math.random() * starts.length)]
+      if (game && starts.length > 1 && start === game.start)
+        start = starts[(starts.indexOf(start) + 1) % starts.length]
+      game!.round = round
+      game!.current = start
+      game!.start = start
+      game!.par = dist[start]
+      game!.hops = 0; game!.mistakes = 0; game!.elapsed = 0
+      game!.hopAnim = null; game!.shakeNode = -1
+      game!.phase = "transition"
+      game!.transitionLeft = reduced ? 0.5 : 2.0
+      game!.message = banner ??
+        `Round ${round + 1} · ${MODE_NAMES[lvl.mode]} — route ${NODES[start].name} to Logistics AI. Core entry via ${lvl.gateways.map((g) => NODES[g].name).join(" / ")}.`
+      setModeBoth(lvl.mode)
+      token.visible = true
+      refreshPacketAlpha()
+      syncHud(); dirty = true
+    }
+    function startGame() {
+      const prevMode = game ? game.prevMode : modeRef.current
+      let best = 0
+      try { best = Number(localStorage.getItem("route-the-query-best") ?? 0) || 0 } catch { /* private mode */ }
+      game = {
+        phase: "transition", round: 0, current: 0, start: 0, par: 0, hops: 0,
+        mistakes: 0, elapsed: 0, total: 0, results: [], prevMode,
+        transitionLeft: 0, message: "", best, hopAnim: null, shakeNode: -1, shakeUntil: 0,
+      }
+      hovered = -1; selected = -1; hideTip()
+      beginRound(0)
+    }
+    function exitGame() {
+      if (!game) return
+      const prev = game.prevMode
+      game = null
+      token.visible = false
+      hovered = -1; selected = -1; hideTip()
+      refreshPacketAlpha()
+      setModeBoth(prev)
+      syncHud(); dirty = true
+    }
+    function completeRound() {
+      if (!game) return
+      const seconds = game.elapsed
+      const score = Math.max(100,
+        1000 - Math.max(0, game.hops - game.par) * 150 - Math.floor(seconds) * 10 - game.mistakes * 50)
+      game.total += score
+      game.results.push({ start: game.start, hops: game.hops, par: game.par, seconds, score })
+      if (game.round < 2) {
+        const banner = `Routed in ${game.hops} hops (par ${game.par}) · +${score}. ` +
+          `Round ${game.round + 2} · ${MODE_NAMES[GAME_LEVELS[game.round + 1].mode]} — core entry moves to ` +
+          `${GAME_LEVELS[game.round + 1].gateways.map((g) => NODES[g].name).join(" / ")}.`
+        beginRound(game.round + 1, banner)
+      } else {
+        game.phase = "finished"
+        game.best = Math.max(game.best, game.total)
+        try { localStorage.setItem("route-the-query-best", String(game.best)) } catch { /* private mode */ }
+        game.message = `All three queries routed. Total ${game.total}.`
+        refreshPacketAlpha()
+        syncHud(); dirty = true
+      }
+    }
+    function landHop(to: number) {
+      if (!game) return
+      game.current = to
+      game.hopAnim = null
+      if (to === 0) { completeRound(); return }
+      game.message = `${NODES[to].name} — ${gameDistances(adjOf())[to]} hops from the core.`
+      refreshPacketAlpha()
+      syncHud(); dirty = true
+    }
+    function hopTo(i: number) {
+      if (!game || game.phase !== "playing" || game.hopAnim || i === game.current) return
+      if (!adjOf()[game.current].includes(i)) {
+        game.mistakes += 1
+        game.elapsed += 2
+        game.shakeNode = i
+        game.shakeUntil = performance.now() + 420
+        game.message = `No edge ${NODES[game.current].name} → ${NODES[i].name}. +2s.`
+        syncHud(); dirty = true
+        return
+      }
+      game.hops += 1
+      if (reduced) { landHop(i); return }
+      game.hopAnim = { from: game.current, to: i, t: 0, dur: 0.45 }
+      syncHud(); dirty = true
+    }
+    gameApiRef.current = { start: startGame, exit: exitGame, hop: hopTo }
+    const onKey = (e: KeyboardEvent) => {
+      if (!game) return
+      const t = e.target as HTMLElement | null
+      if (t && (t.tagName === "INPUT" || t.tagName === "TEXTAREA")) return
+      if (e.key >= "1" && e.key <= "9") hopTo(Number(e.key) - 1)
+      else if (e.key === "Escape" && game.phase !== "finished") exitGame()
+    }
+    window.addEventListener("keydown", onKey)
+
     /* interaction: orbit with inertia, parallax, raycast hover + click-to-open */
     let yaw = -0.35, pitch = 0.14, velYaw = 0, velPitch = 0
     let dragging = false, dragMoved = 0, lastPX = 0, lastPY = 0
-    let hovered = -1, selected = -1, parX = 0, parY = 0, parTX = 0, parTY = 0
+    let parX = 0, parY = 0, parTX = 0, parTY = 0
     const raycaster = new THREE.Raycaster()
     const ndc = new THREE.Vector2()
     function pick(clientX: number, clientY: number) {
@@ -519,8 +731,15 @@ export default function System3D() {
         hideTip(); dirty = true
       } else if (fine) {
         hovered = pick(e.clientX, e.clientY)
-        canvas.classList.toggle("node-hover", hovered >= 0)
-        if (hovered >= 0) showTip(hovered, e.clientX, e.clientY); else hideTip()
+        if (game) {
+          const valid = game.phase === "playing" && hovered >= 0 &&
+            gameAdjacency(GAME_LEVELS[game.round])[game.current].includes(hovered)
+          canvas.classList.toggle("node-hover", valid)
+          hideTip()
+        } else {
+          canvas.classList.toggle("node-hover", hovered >= 0)
+          if (hovered >= 0) showTip(hovered, e.clientX, e.clientY); else hideTip()
+        }
         dirty = true
       }
     }
@@ -529,7 +748,10 @@ export default function System3D() {
       dragging = false
       if (dragMoved < 7) {
         const i = pick(e.clientX, e.clientY)
-        if (fine) {
+        if (game) {
+          /* game: tap/click a connected node to hop; drags never hop */
+          if (i >= 0) hopTo(i)
+        } else if (fine) {
           /* desktop: hover already highlighted it, click opens */
           if (i >= 0) { hideTip(); activate(i) }
         } else if (i >= 0 && i === selected) {
@@ -589,10 +811,32 @@ export default function System3D() {
       lastTs = now
       if (document.hidden) return
       if (modeRef.current !== currentMode) setMode(modeRef.current)
-      if (reduced && !dirty && !firstFrame) return
+      if (reduced && !dirty && !firstFrame && !game) return
       dirty = false
       if (!reduced) elapsed += dt
       const t = elapsed
+      /* game clock: only ticks while playing, visible and tab-focused
+         (loop parks off-screen; hidden tabs return above) */
+      if (game) {
+        if (game.phase === "playing") game.elapsed += dt
+        else if (game.phase === "transition") {
+          game.transitionLeft -= dt
+          if (game.transitionLeft <= 0) {
+            game.phase = "playing"
+            game.message = `Route ${NODES[game.current].name} to Logistics AI — tap a lit node.`
+            syncHud()
+          }
+        }
+        if (gameTimerRef.current)
+          gameTimerRef.current.textContent = `${game.elapsed.toFixed(1)}s`
+        if (gameQueryRef.current) {
+          const distLeft = game.phase === "finished" ? 0
+            : gameDistances(gameAdjacency(GAME_LEVELS[game.round]))[game.current]
+          const prog = game.par ? Math.max(0, Math.min(1, 1 - distLeft / game.par)) : 1
+          const q = Math.exp(Math.log(10800) * (1 - prog) + Math.log(1.8) * prog)
+          gameQueryRef.current.textContent = formatQueryTime(game.phase === "finished" ? 1.8 : q)
+        }
+      }
 
       if (tween) {
         const k = Math.min((now - tween.start) / tween.dur, 1), e = easeInOut(k)
@@ -626,7 +870,9 @@ export default function System3D() {
       world.rotation.z = parX * 0.018
 
       const pulse = reduced ? 0.4 : 0.5 + 0.5 * Math.sin(t * 2.1 + prog * 6.0)
-      const active = hovered >= 0 ? hovered : selected
+      const active = game ? game.current : hovered >= 0 ? hovered : selected
+      const validNext = game && game.phase === "playing"
+        ? gameAdjacency(GAME_LEVELS[game.round])[game.current] : []
       nodes.forEach((n, i) => {
         n.pos.set(
           n.posNet.x * weights.network + n.posSphere.x * weights.sphere + n.posWave.x * weights.wave,
@@ -637,10 +883,17 @@ export default function System3D() {
           n.pos.y += Math.sin(t * 1.35 + n.pos.x * 1.05 + n.pos.z * 0.8) * 0.20 * weights.wave
         }
         n.group.position.copy(n.pos)
-        const target = active === i ? (i === 0 ? 1.16 : 1.34) : 1
+        if (game && game.shakeNode === i && !reduced && now < game.shakeUntil)
+          n.group.position.x += Math.sin(now * 0.09) * 0.055
+        const target = game
+          ? i === game.current ? 1.34 : validNext.includes(i) ? 1.18 : i === 0 ? 1.16 : 1
+          : active === i ? (i === 0 ? 1.16 : 1.34) : 1
         n.scaleCur += (target - n.scaleCur) * 0.14
         n.group.scale.setScalar(n.scaleCur)
-        n.hoverCur += ((active === i ? 1 : 0) - n.hoverCur) * 0.14
+        const hoverTarget = game
+          ? i === game.current ? 1 : validNext.includes(i) ? 0.55 : i === 0 ? 0.7 : 0
+          : active === i ? 1 : 0
+        n.hoverCur += (hoverTarget - n.hoverCur) * 0.14
         n.uniforms.uTime.value = t
         n.uniforms.uHover.value = n.hoverCur
         n.uniforms.uPulse.value = i === 0 ? pulse : pulse * 0.35
@@ -670,9 +923,37 @@ export default function System3D() {
       updateEdges()
       edgeObjs.forEach((edge) => {
         let target = edge.base
-        if (active >= 0) target = edge.a === active || edge.b === active ? 0.95 : 0.04
+        if (game) {
+          const incident = edge.a === game.current || edge.b === game.current
+          const other = edge.a === game.current ? edge.b : edge.a
+          target = !edgeInLevel(edge) ? 0.03
+            : incident && validNext.includes(other) ? 0.95
+            : game.phase === "finished" && edge.a === 0 ? 0.5 : 0.28
+        } else if (active >= 0) target = edge.a === active || edge.b === active ? 0.95 : 0.04
         edge.mat.opacity += (target - edge.mat.opacity) * 0.12
       })
+      /* query token: rides the bezier on a hop, otherwise sits on the node */
+      if (game) {
+        token.visible = true
+        if (game.hopAnim) {
+          const anim = game.hopAnim
+          anim.t += dt / anim.dur
+          const edge = edgeObjs.find((e) =>
+            (e.a === anim.from && e.b === anim.to) || (e.a === anim.to && e.b === anim.from))
+          if (edge) {
+            const k = easeInOut(Math.min(anim.t, 1))
+            bezier(nodes[edge.a].pos, edge.ctrl, nodes[edge.b].pos,
+              edge.a === anim.from ? k : 1 - k, _pt)
+            token.position.copy(_pt)
+          }
+          if (anim.t >= 1) landHop(anim.to)
+        } else {
+          token.position.copy(nodes[game.current].pos)
+          if (!reduced) token.position.y += Math.sin(t * 3.2) * 0.07
+        }
+        const ts = 1 + (reduced ? 0 : pulse * 0.25)
+        token.scale.setScalar(ts)
+      }
       updatePackets(t)
       pktUniforms.uBoost.value = active >= 0 ? 1.25 : 1
       pktUniforms.uActiveNode.value = active
@@ -701,13 +982,17 @@ export default function System3D() {
         const depthT = Math.max(0, Math.min(1, (15 - dist) / 8.5))
         const fade = 0.28 + 0.72 * depthT
         label.style.transform = `translate(${x.toFixed(1)}px,${y.toFixed(1)}px) translateX(-50%)`
-        label.style.opacity = (active === i ? 1 : fade).toFixed(2)
-        label.classList.toggle("hot", active === i)
+        const lit = game ? i === game.current || i === 0 || validNext.includes(i) : active === i
+        label.style.opacity = (lit ? 1 : fade).toFixed(2)
+        label.classList.toggle("hot", lit)
       })
     }
     raf = requestAnimationFrame(frame)
 
     return () => {
+      mounted = false
+      gameApiRef.current = null
+      window.removeEventListener("keydown", onKey)
       cancelAnimationFrame(raf)
       io.disconnect(); ro.disconnect()
       canvas.removeEventListener("pointerdown", onDown)
@@ -740,12 +1025,41 @@ export default function System3D() {
   return (
     <div ref={mountRef} className="system3d" role="group" aria-label="The System: interactive 3D map of Khushal's work">
       <div className="system3d-vignette" aria-hidden="true" />
-      <div className="system3d-hud system3d-stats" aria-hidden="true">
-        <b>9</b> nodes · <b>12</b> edges<br /><b>{pCount.toLocaleString("en-US")}</b> particles
+      {!gameHud && (
+        <div className="system3d-hud system3d-stats" aria-hidden="true">
+          <b>9</b> nodes · <b>12</b> edges<br /><b>{pCount.toLocaleString("en-US")}</b> particles
+        </div>
+      )}
+      {gameHud && (
+        <div className="system3d-gamehud">
+          <div className="system3d-gamehud-top">
+            <span>Route the Query · Round {gameHud.round + 1}/3 · {MODE_NAMES[GAME_LEVELS[gameHud.round].mode]}</span>
+            <span>Score <b>{gameHud.total}</b></span>
+          </div>
+          <div className="system3d-gamehud-route">
+            {NODES[gameHud.current].name} → Logistics AI
+          </div>
+          <div className="system3d-gamehud-meta">
+            <span>Query <b ref={gameQueryRef}>{formatQueryTime(
+              gameHud.phase === "finished" ? 1.8
+              : Math.exp(Math.log(10800) * Math.min(1, gameDistances(gameAdjacency(GAME_LEVELS[gameHud.round]))[gameHud.current] / gameHud.par)
+                + Math.log(1.8) * Math.max(0, 1 - gameDistances(gameAdjacency(GAME_LEVELS[gameHud.round]))[gameHud.current] / gameHud.par))
+            )}</b></span>
+            <span>Time <b ref={gameTimerRef}>{gameHud.elapsed.toFixed(1)}s</b></span>
+            <span>Hops <b>{gameHud.hops}</b> / par {gameHud.par}</span>
+            {gameHud.mistakes > 0 && <span>Misses <b>{gameHud.mistakes}</b></span>}
+          </div>
+          <p className="system3d-gamehud-msg">{gameHud.message}</p>
+        </div>
+      )}
+      <div className="system3d-sr" aria-live="polite">
+        {gameHud ? gameHud.message : ""}
       </div>
-      <div className="system3d-hud system3d-modename" aria-hidden="true">
-        mode<br /><b>{MODE_NAMES[mode]}</b>
-      </div>
+      {!gameHud && (
+        <div className="system3d-hud system3d-modename" aria-hidden="true">
+          mode<br /><b>{MODE_NAMES[mode]}</b>
+        </div>
+      )}
       {/* hint lives in the bottom bar with the mode pill (below) */}
       {NODES.map((node, i) => (
         <div
@@ -754,23 +1068,79 @@ export default function System3D() {
           className={`system3d-label${i === 0 ? " core" : ""}${node.minor ? " minor" : ""}`}
           aria-hidden="true"
         >
-          {node.name}
+          {gameHud ? `${i + 1} ${node.name}` : node.name}
         </div>
       ))}
       <div ref={tipRef} className="system3d-tip" aria-hidden="true">
         <b /><span /><em>Click to open ↓</em>
       </div>
-      <div className="system3d-bottombar">
-        <div className={`system3d-hud system3d-hint${hintFaded ? " faded" : ""}`} aria-hidden="true">
-          drag to orbit · tap a node
-        </div>
-        <div className="system3d-modes" role="group" aria-label="Layout mode">
-          {(["network", "sphere", "wave"] as Mode[]).map((m) => (
-            <button key={m} type="button" className={mode === m ? "on" : ""} onClick={() => setModeBoth(m)} aria-pressed={mode === m}>
-              {MODE_NAMES[m]}
+      {gameHud && gameHud.phase === "playing" && gameHud.valid.length > 0 && (
+        <div className="system3d-gamechips" role="group" aria-label="Valid next hops">
+          {gameHud.valid.map((i) => (
+            <button key={i} type="button" onClick={() => gameApiRef.current?.hop(i)}>
+              {i + 1} {NODES[i].name}
             </button>
           ))}
         </div>
+      )}
+      {gameHud && gameHud.phase === "finished" && (
+        <div className="system3d-gameover" role="dialog" aria-label="Route the Query results">
+          <p className="system3d-gameover-kicker">Route the Query</p>
+          <p className="system3d-gameover-big">Query routed in 1.8s</p>
+          <ul>
+            {gameHud.results.map((r, i) => (
+              <li key={i}>
+                Round {i + 1} · {NODES[r.start].name} · {r.hops} hops (par {r.par}) · {r.seconds.toFixed(1)}s · <b>+{r.score}</b>
+              </li>
+            ))}
+          </ul>
+          <p className="system3d-gameover-score">
+            Total <b>{gameHud.total}</b>{gameHud.best > 0 && <> · Best <b>{gameHud.best}</b></>}
+          </p>
+          <div className="system3d-gameover-btns">
+            <button type="button" className="on" onClick={() => gameApiRef.current?.start()}>Play again</button>
+            <button type="button" onClick={() => gameApiRef.current?.exit()}>Back to map</button>
+          </div>
+        </div>
+      )}
+      <div className="system3d-bottombar">
+        {gameHud ? (
+          <>
+            <div className="system3d-hud system3d-hint" aria-hidden="true">
+              tap a lit node · keys 1–9
+            </div>
+            <div className="system3d-modes" role="group" aria-label="Game controls">
+              <button type="button" className="on" aria-pressed="true" disabled>
+                {MODE_NAMES[GAME_LEVELS[gameHud.round].mode]}
+              </button>
+              <button type="button" onClick={() => gameApiRef.current?.exit()}>Exit</button>
+            </div>
+          </>
+        ) : (
+          <>
+            <div className="system3d-bottomleft">
+              <div className={`system3d-hud system3d-hint${hintFaded ? " faded" : ""}`} aria-hidden="true">
+                drag to orbit · tap a node
+              </div>
+              <button
+                type="button"
+                className="system3d-play"
+                aria-label="Play: Route the Query"
+                title="Route the Query — hop a packet across the graph to the Logistics AI core"
+                onClick={() => gameApiRef.current?.start()}
+              >
+                ▶ Play
+              </button>
+            </div>
+            <div className="system3d-modes" role="group" aria-label="Layout mode">
+              {(["network", "sphere", "wave"] as Mode[]).map((m) => (
+                <button key={m} type="button" className={mode === m ? "on" : ""} onClick={() => setModeBoth(m)} aria-pressed={mode === m}>
+                  {MODE_NAMES[m]}
+                </button>
+              ))}
+            </div>
+          </>
+        )}
       </div>
     </div>
   )
